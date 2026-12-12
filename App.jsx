@@ -42,11 +42,7 @@ function LoginPage() {
   // Handler Submit Admin
   const handleSubmitAdmin = (e) => {
     e.preventDefault();
-    if (emailAdmin === 'adnanbahar@gmail.com' && passwordAdmin === 'adnan') {
-      navigate('/dashboard');
-    } else {
-      setErrorMsg('Email atau kata sandi admin salah! (Demo: adnanbahar@gmail.com / adnan)');
-    }
+    setErrorMsg('Masuk guru tersedia di halaman utama (index.html).');
   };
 
   return (
@@ -196,7 +192,7 @@ function LoginPage() {
                 <Mail className="w-4 h-4 text-slate-400" />
                 <input
                   type="email"
-                  placeholder="adnanbahar@gmail.com"
+                  placeholder="Email guru"
                   value={emailAdmin}
                   onChange={(e) => setEmailAdmin(e.target.value)}
                   className="w-full text-xs font-bold text-slate-800 outline-none bg-transparent placeholder-slate-400"
@@ -212,26 +208,13 @@ function LoginPage() {
                 <Lock className="w-4 h-4 text-slate-400" />
                 <input
                   type="password"
-                  placeholder="Kata sandi admin (adnan)"
+                  placeholder="Kata sandi"
                   value={passwordAdmin}
                   onChange={(e) => setPasswordAdmin(e.target.value)}
                   className="w-full text-xs font-bold text-slate-800 outline-none bg-transparent placeholder-slate-400"
                 />
               </div>
             </div>
-
-            {/* Quick Auto-Fill Demo Button */}
-            <button
-              type="button"
-              onClick={() => {
-                setEmailAdmin('adnanbahar@gmail.com');
-                setPasswordAdmin('adnan');
-                setErrorMsg('');
-              }}
-              className="text-[11px] font-bold text-sky-600 hover:text-sky-800 underline block"
-            >
-              Isi Otomatis Akun Demo (Pak Adnan)
-            </button>
 
             <button
               type="submit"

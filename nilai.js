@@ -1,9 +1,10 @@
 /**
  * Data "Belajar Pecahan": nilai kuis per soal, catatan guru, daftar kelas, dan pengaturan kuis.
- * Semua disimpan di localStorage. Dimuat sebelum pwa.js dan script.js (window.PecahanData).
+ * Sumbernya Firestore; awan.js mengisi lewat aturNilai() dan terapkanPengaturan().
+ * Dimuat sebelum pwa.js dan script.js (window.PecahanData).
  *
- * Satu percobaan kuis:
- * { id, absen, nama, percobaanKe, tanggal, nilai, correct, total, durasiTotal, role, kirim,
+ * Satu percobaan kuis di aplikasi:
+ * { id, absen, nama, percobaanKe, waktu (milidetik), tanggal, nilai, correct, total, durasiTotal, catatan, tanggalAsli,
  *   jawaban: [ { soalId, tujuan, jawabanSiswa, kunci, benar, detik } ] }
  * - Siswa dikenali dari nomor absen, bukan dari nama yang diketik.
  * - jawabanSiswa kosong ('') berarti waktu habis.
@@ -14,9 +15,11 @@
 (function () {
   'use strict';
 
+  // Penyimpanan versi lama di perangkat: hanya dibaca, untuk riwayat siswa dan "Impor data lama".
   const KEY_NILAI = 'pecahan_seru_quiz_records_v1';
   const KEY_CATATAN = 'pecahan_seru_student_notes_v1';
   const KEY_PENGATURAN = 'pecahan_seru_pengaturan_v1';
+  const KEY_SUDAH_IMPOR = 'pecahan_seru_impor_selesai_v1';
 
   const KKM = 70;
   const PILIHAN_WAKTU = [30, 45, 60, 0]; // 0 = tanpa batas
@@ -43,10 +46,6 @@
     }
   }
 
-  function tulis(key, data) {
-    localStorage.setItem(key, JSON.stringify(data));
-  }
-
   // Untuk data yang disimpan: buang karakter HTML dan batasi panjangnya.
   function teksAman(v, maks) {
     return String(v === undefined || v === null ? '' : v).replace(/[<>"&`]/g, '').trim().slice(0, maks);
@@ -62,24 +61,34 @@
     return Number(v) || 0;
   }
 
-  function sekarang() {
-    const d = new Date();
+  function teksWaktu(ms) {
+    const d = new Date(ms);
     const dua = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())} ${dua(d.getHours())}:${dua(d.getMinutes())}`;
+  }
+
+  function sekarang() {
+    return teksWaktu(Date.now());
   }
 
   // ── Nilai ──
   function normalkan(r) {
     const durasi = r.durasiTotal;
+    const c = r.catatanGuru && typeof r.catatanGuru === 'object' ? r.catatanGuru : {};
+    const tanggalAsli = teksAman(c.tanggalAsli, 20);
+    const tanggal = tanggalAsli || teksAman(r.tanggal !== undefined ? r.tanggal : r.time, 20);
+    const waktu = tanggal ? Date.parse(tanggal.replace(' ', 'T')) || 0 : angka(r.waktu);
     return {
       id: teksAman(r.id, 40),
       absen: angka(r.absen),
       nama: teksAman(r.nama, 60),
-      percobaanKe: angka(r.percobaanKe) || 1,
-      tanggal: teksAman(r.tanggal !== undefined ? r.tanggal : r.time, 20),
+      percobaanKe: 1,
+      waktu,
+      tanggal: tanggal || teksWaktu(waktu),
+      tanggalAsli,
       nilai: angka(r.nilai !== undefined ? r.nilai : r.score),
-      correct: angka(r.correct),
-      total: angka(r.total),
+      correct: angka(r.correct !== undefined ? r.correct : r.benar),
+      total: angka(r.total !== undefined ? r.total : angka(r.benar) + angka(r.salah)),
       durasiTotal: durasi === undefined || durasi === null || durasi === '' ? null : angka(durasi),
       jawaban: (Array.isArray(r.jawaban) ? r.jawaban : []).map((j) => ({
         soalId: teksAman(j.soalId, 10),
@@ -90,37 +99,31 @@
         detik: angka(j.detik),
         ...(j.kunciAlasan ? { alasanSiswa: teksAman(j.alasanSiswa, 80), kunciAlasan: teksAman(j.kunciAlasan, 80) } : {})
       })),
-      role: 'siswa',
-      kirim: r.kirim === 'terkirim' ? 'terkirim' : 'belum terkirim'
+      catatan: c.teks ? {
+        tag: teksAman(c.tag, 30), note: teksAman(c.teks, 600), otomatis: c.otomatis === true, date: teksAman(c.tanggal, 20)
+      } : null
     };
   }
 
   function urutWaktu(a, b) {
-    return a.tanggal.localeCompare(b.tanggal) || a.id.localeCompare(b.id);
+    return a.waktu - b.waktu || a.id.localeCompare(b.id);
   }
 
+  let daftarNilai = [];
+
   function bacaNilai() {
-    const data = baca(KEY_NILAI, []);
-    return Array.isArray(data) ? data : [];
+    return [...daftarNilai];
   }
 
   // percobaanKe selalu dihitung ulang: nilai dari HP lain bisa datang belakangan.
-  function tulisNilai(daftar) {
+  function aturNilai(daftar, denganLama) {
     const jumlah = {};
-    const urut = [...daftar].sort(urutWaktu);
+    const urut = [...daftar, ...(denganLama ? nilaiLama() : [])].sort(urutWaktu);
     urut.forEach((r) => {
       jumlah[r.absen] = (jumlah[r.absen] || 0) + 1;
       r.percobaanKe = jumlah[r.absen];
     });
-    tulis(KEY_NILAI, urut.reverse()); // terbaru di atas
-  }
-
-  function tambahNilai(r) {
-    tulisNilai([...bacaNilai(), normalkan(r)]);
-  }
-
-  function hapusSemuaNilai() {
-    tulis(KEY_NILAI, []);
+    daftarNilai = urut.reverse(); // terbaru di atas
   }
 
   function percobaanAbsen(absen) {
@@ -209,24 +212,15 @@
     return { jumlahSiswa: percobaan.length, soal, tujuan };
   }
 
-  // ── Catatan guru (kunci = nomor absen) ──
+  // ── Catatan guru: { [absen]: { absen, nama, tag, note, otomatis, date } } ──
   function bacaCatatan() {
-    return baca(KEY_CATATAN, {});
-  }
-
-  function simpanCatatan(absen, nama, tag, note, otomatis) {
-    const semua = bacaCatatan();
-    semua[absen] = {
-      absen: Number(absen), nama, tag, note, otomatis: !!otomatis,
-      date: sekarang(), teacher: 'Pak Adnan Bahar, S.Pd.'
-    };
-    tulis(KEY_CATATAN, semua);
-  }
-
-  function hapusCatatan(absen) {
-    const semua = bacaCatatan();
-    delete semua[absen];
-    tulis(KEY_CATATAN, semua);
+    const semua = {};
+    bacaNilai().forEach((r) => {
+      if (!r.catatan) return;
+      const ada = semua[r.absen];
+      if (!ada || r.catatan.date > ada.date) semua[r.absen] = { absen: r.absen, nama: r.nama, ...r.catatan };
+    });
+    return semua;
   }
 
   function templatCatatan(r) {
@@ -246,39 +240,43 @@
   }
 
   // Catatan yang ditulis sendiri oleh guru tidak ditimpa.
-  function isiCatatanOtomatis() {
+  function susunCatatanOtomatis() {
     const catatan = bacaCatatan();
-    let diisi = 0;
+    const daftar = [];
     let dilewati = 0;
     perSiswa().forEach((s) => {
       const lama = catatan[s.absen];
-      if (lama && lama.note && !lama.otomatis) { dilewati++; return; }
+      if (lama && !lama.otomatis) { dilewati++; return; }
       const t = templatCatatan(s.utama);
-      simpanCatatan(s.absen, s.nama, t.tag, t.note, true);
-      diisi++;
+      daftar.push({ absen: s.absen, tag: t.tag, teks: t.note, otomatis: true });
     });
-    return { diisi, dilewati };
+    return { daftar, dilewati };
   }
 
-  // ── Pengaturan & daftar kelas ──
+  // ── Pengaturan & daftar kelas (dokumen kelas/{kelasId}) ──
+  let pengaturan = {
+    waktu: 60,
+    daftar: Array.from({ length: 10 }, (_, i) => ({ absen: i + 1, nama: '' }))
+  };
+
   function bacaPengaturan() {
-    const p = baca(KEY_PENGATURAN, {});
-    const daftar = Array.isArray(p.daftar) && p.daftar.length
-      ? p.daftar
-      : Array.from({ length: 10 }, (_, i) => ({ absen: i + 1, nama: '' }));
+    return { waktu: pengaturan.waktu, daftar: pengaturan.daftar.map((s) => ({ ...s })) };
+  }
+
+  function rapikanPengaturan(waktu, daftar) {
     return {
-      waktu: PILIHAN_WAKTU.includes(p.waktu) ? p.waktu : 60,
-      daftar,
-      belumTerkirim: p.belumTerkirim === true
+      waktu: PILIHAN_WAKTU.includes(waktu) ? waktu : 60,
+      daftar: (Array.isArray(daftar) ? daftar : [])
+        .map((s) => ({ absen: angka(s.absen), nama: teksAman(s.nama, 60) }))
+        .filter((s) => s.absen > 0)
+        .sort((a, b) => a.absen - b.absen)
     };
   }
 
-  function tulisPengaturan({ waktu, daftar, belumTerkirim }) {
-    const rapi = daftar
-      .map((s) => ({ absen: angka(s.absen), nama: teksAman(s.nama, 60) }))
-      .filter((s) => s.absen > 0)
-      .sort((a, b) => a.absen - b.absen);
-    tulis(KEY_PENGATURAN, { waktu: Number(waktu), daftar: rapi, belumTerkirim: !!belumTerkirim });
+  function terapkanPengaturan({ waktuPerSoal, daftarSiswa }) {
+    const baru = rapikanPengaturan(waktuPerSoal, daftarSiswa);
+    if (!baru.daftar.length) baru.daftar = pengaturan.daftar;
+    pengaturan = baru;
     window.dispatchEvent(new Event('pecahan:pengaturan'));
   }
 
@@ -332,30 +330,47 @@
     return baris.map((b) => b.map(sel).join(',')).join('\r\n');
   }
 
-  // ── Penyesuaian data dari versi lama (aman dijalankan berulang) ──
-  function rapikanDataLama() {
-    const lama = bacaNilai();
-    const baru = lama.filter((r) => r && r.role !== 'admin' && CONTOH[r.id] !== r.nama).map(normalkan);
-    if (JSON.stringify(lama) !== JSON.stringify(baru)) tulisNilai(baru);
-
-    const catatanLama = bacaCatatan();
-    if (Object.keys(catatanLama).some((k) => !/^\d+$/.test(k))) {
-      const catatanBaru = {};
-      Object.entries(catatanLama).forEach(([k, c]) => {
-        if (/^\d+$/.test(k)) { catatanBaru[k] = c; return; }
-        const contoh = Object.values(CONTOH).includes(c.nama) && TANGGAL_CATATAN_CONTOH.includes(c.date);
-        if (!contoh && !catatanBaru[c.absen]) catatanBaru[c.absen] = { ...c, absen: Number(c.absen) };
-      });
-      tulis(KEY_CATATAN, catatanBaru);
-    }
+  // ── Data versi lama di perangkat ini ──
+  function nilaiLama() {
+    const data = baca(KEY_NILAI, []);
+    return (Array.isArray(data) ? data : [])
+      .filter((r) => r && r.role !== 'admin' && CONTOH[r.id] !== r.nama)
+      .map((r) => normalkan({ ...r, catatanGuru: null }))
+      .filter((r) => r.id && Number.isInteger(r.absen) && r.absen > 0);
   }
-  rapikanDataLama();
+
+  function catatanLama() {
+    return Object.values(baca(KEY_CATATAN, {}))
+      .filter((c) => c && c.note && !(Object.values(CONTOH).includes(c.nama) && TANGGAL_CATATAN_CONTOH.includes(c.date)))
+      .map((c) => ({
+        absen: Number(c.absen), tag: teksAman(c.tag, 30), teks: teksAman(c.note, 600), otomatis: c.otomatis === true,
+        tanggal: teksAman(c.date, 20)
+      }));
+  }
+
+  function dataLama() {
+    const p = baca(KEY_PENGATURAN, null);
+    return {
+      nilai: nilaiLama().sort(urutWaktu),
+      catatan: catatanLama(),
+      pengaturan: p && Array.isArray(p.daftar) && p.daftar.length ? rapikanPengaturan(p.waktu, p.daftar) : null
+    };
+  }
+
+  function adaDataLama() {
+    return !localStorage.getItem(KEY_SUDAH_IMPOR) && nilaiLama().length > 0;
+  }
+
+  function tandaiSudahImpor() {
+    localStorage.setItem(KEY_SUDAH_IMPOR, sekarang());
+  }
 
   window.PecahanData = {
-    KKM, TUJUAN, aman, normalkan, teksDurasi, sekarang,
-    bacaNilai, tulisNilai, tambahNilai, hapusSemuaNilai, percobaanAbsen, perSiswa,
+    KKM, TUJUAN, aman, teksAman, normalkan, teksDurasi, sekarang,
+    bacaNilai, aturNilai, percobaanAbsen, perSiswa,
     analisisSoal, buatCSV,
-    bacaCatatan, simpanCatatan, hapusCatatan, templatCatatan, isiCatatanOtomatis,
-    bacaPengaturan, tulisPengaturan, namaSiswa, absenTerdaftar
+    bacaCatatan, templatCatatan, susunCatatanOtomatis,
+    bacaPengaturan, terapkanPengaturan, namaSiswa, absenTerdaftar,
+    dataLama, adaDataLama, tandaiSudahImpor
   };
 })();

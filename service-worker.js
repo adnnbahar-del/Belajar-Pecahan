@@ -2,10 +2,10 @@
  * Service worker "Belajar Pecahan": membuat aplikasi bisa dibuka tanpa internet.
  *
  * PENTING: setiap kali ada berkas aplikasi yang diubah, NAIKKAN angka versi di bawah
- * (misalnya v5 -> v6). Tanpa itu, HP siswa tetap memakai versi lama.
+ * (misalnya v6 -> v7). Tanpa itu, HP siswa tetap memakai versi lama.
  */
 const CACHE_PREFIX = 'pecahan-';
-const CACHE_NAME = CACHE_PREFIX + 'v5';
+const CACHE_NAME = CACHE_PREFIX + 'v6';
 
 // Semua berkas yang dibutuhkan siswa. Suara dibuat langsung oleh script.js, jadi tidak ada berkas audio.
 const ASET_INTI = [
@@ -15,13 +15,17 @@ const ASET_INTI = [
   'latihan.css',
   'keterbacaan.css',
   'huruf.js',
-  'config.js',
   'nilai.js',
   'pwa.js',
   'latihan.js',
   'aktivitas.js',
   'level.js',
   'script.js',
+  'awan.js',
+  'firebase.js',
+  'assets/firebase/firebase-app.js',
+  'assets/firebase/firebase-auth.js',
+  'assets/firebase/firebase-firestore.js',
   'manifest.json',
   'assets/fonts/fonts.css',
   'assets/fonts/fredoka.woff2',
@@ -65,7 +69,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Data nilai (Google Sheets) beda alamat dan selalu lewat internet dulu; cadangannya diatur pwa.js.
+  // Login dan nilai (Firebase) beda alamat; antrean offline-nya diurus SDK Firestore.
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   // Video besar (16 MB): tidak disimpan, selalu lewat internet.
   if (url.pathname.includes('/assets/video/')) return;

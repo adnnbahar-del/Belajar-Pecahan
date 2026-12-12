@@ -238,7 +238,7 @@
                 <span class="teacher-portal-badge"><i class="fa-solid fa-chalkboard-user"></i></span>
                 <div class="teacher-portal-text">
                   <span class="portal-tag"><i class="fa-solid fa-shield-halved"></i> PORTAL PENDIDIK</span>
-                  <strong class="portal-title">Masuk Sebagai Guru (Pak Adnan) <i class="fa-solid fa-arrow-right-long portal-arrow"></i></strong>
+                  <strong class="portal-title">Masuk Guru <i class="fa-solid fa-arrow-right-long portal-arrow"></i></strong>
                 </div>
               </button>
             </div>
@@ -383,17 +383,6 @@
             </div>
           </div>
 
-          <!-- Quick Fill Helper Banner (Satu Klik untuk Kemudahan Evaluasi) -->
-          <div class="admin-quick-fill-box">
-            <div class="quick-fill-info">
-              <span class="quick-fill-badge"><i class="fa-solid fa-key"></i> Akun Pengajar:</span>
-              <span class="quick-fill-code">adnanbahar@gmail.com</span>
-            </div>
-            <button type="button" id="btnAutoFillAdmin" class="btn-quick-fill" title="Klik untuk mengisi data secara otomatis">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Isi Otomatis</span>
-            </button>
-          </div>
-
           <!-- Form Administrator -->
           <form id="formAdminLoginModal" onsubmit="return false;" novalidate>
             <!-- Email Input Field -->
@@ -408,8 +397,7 @@
                   type="email" 
                   id="modalAdminEmail" 
                   class="admin-text-input" 
-                  placeholder="adnanbahar@gmail.com" 
-                  value="adnanbahar@gmail.com"
+                  placeholder="Email guru"
                   autocomplete="username"
                   required
                 >
@@ -428,8 +416,7 @@
                   type="password" 
                   id="modalAdminPassword" 
                   class="admin-text-input" 
-                  placeholder="Masukkan kata sandi..." 
-                  value="adnan"
+                  placeholder="Masukkan kata sandi..."
                   autocomplete="current-password"
                   required
                 >
@@ -451,7 +438,7 @@
                 <i class="fa-solid fa-xmark"></i> Batal
               </button>
               <button type="submit" class="btn-admin-submit" id="btnSubmitAdminLogin">
-                <span id="adminSubmitText">Masuk Portal Admin</span>
+                <span id="adminSubmitText">Masuk Guru</span>
                 <i id="adminSubmitIcon" class="fa-solid fa-arrow-right-to-bracket"></i>
               </button>
             </div>
@@ -3305,8 +3292,8 @@
             <button class="btn btn-purple" id="btnAutoNotes">
               <i class="fa-solid fa-wand-magic-sparkles"></i> Isi catatan otomatis untuk semua
             </button>
-            <button class="btn btn-primary hidden" id="btnAmbilNilai">
-              <i class="fa-solid fa-cloud-arrow-down"></i> Ambil Nilai Siswa
+            <button class="btn btn-primary hidden" id="btnImporLama">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Impor data lama
             </button>
             <button class="btn btn-success" id="btnExportCSV">
               <i class="fa-solid fa-file-excel"></i> Unduh Rekap (CSV/Excel)
@@ -3568,12 +3555,12 @@
     </div>
   </div>
 
-  <script src="config.js"></script>
   <script src="nilai.js"></script>
   <script src="pwa.js"></script>
   <script src="latihan.js"></script>
   <script src="aktivitas.js"></script>
   <script src="level.js"></script>
   <script src="script.js"></script>
+  <script type="module" src="awan.js"></script>
 </body>
 </html>

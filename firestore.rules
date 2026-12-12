@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function masuk() { return request.auth != null; }
+    function isGuru() {
+      return masuk() && exists(/databases/$(database)/documents/guru/$(request.auth.uid));
+    }
+
+    match /guru/{uid} {
+      allow read: if masuk() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /kelas/{kelasId} {
+      allow read: if masuk();
+      allow write: if isGuru();
+    }
+
+    match /percobaan/{id} {
+      allow create: if masuk()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['kelasId','absen','nama','uid','nilai','benar','salah','durasiTotal','jawaban','dibuat'])
+        && request.resource.data.nilai is int
+        && request.resource.data.nilai >= 0 && request.resource.data.nilai <= 100
+        && request.resource.data.absen is int
+        && request.resource.data.dibuat == request.time;
+      allow read: if isGuru() || (masuk() && resource.data.uid == request.auth.uid);
+      allow update: if isGuru()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['catatanGuru']);
+      allow delete: if isGuru();
+    }
+  }
+}

@@ -4,7 +4,7 @@
  * JavaScript Core Architecture:
  * 1. Web Audio Synthesizer (Zero External Dependencies)
  * 2. Canvas Confetti Particle System
- * 3. Session & Role Management (Siswa & Admin: adnanbahar@gmail.com / adnan)
+ * 3. Session & Role Management (Siswa & Guru, lewat awan.js)
  * 4. Interactive Fraction Visualizer (SVG Pizza & Bar Simulator)
  * 5. Game Engine ("Koki Pizza Pecahan")
  * 6. Interactive Quiz System (13 Soal + Timer + Pembahasan)
@@ -202,7 +202,30 @@
   const Data = window.PecahanData; // nilai, catatan, daftar kelas, pengaturan (nilai.js)
   const Level = window.PecahanLevel; // level dan soal ketiga game (level.js)
   const Latihan = window.PecahanLatihan; // menu Latihan, banner remedial, pesan miskonsepsi (latihan.js)
-  const STORAGE_KEY_USER_PROFILE = 'pecahan_seru_current_user_v1';
+  const KEY_HADIAH = 'pecahan_seru_hadiah_v1'; // { [absen]: { stars, coins, bestGameScore, hasWonGame } }
+  let siswaMasuk = false;
+
+  function bacaHadiah() {
+    try { return JSON.parse(localStorage.getItem(KEY_HADIAH)) || {}; } catch (e) { return {}; }
+  }
+
+  function simpanHadiah() {
+    if (!siswaMasuk) return;
+    const { absen, stars, coins, bestGameScore, hasWonGame } = currentUser;
+    const semua = bacaHadiah();
+    semua[absen] = { stars, coins, bestGameScore, hasWonGame: !!hasWonGame };
+    try { localStorage.setItem(KEY_HADIAH, JSON.stringify(semua)); } catch (e) { /* memori HP penuh */ }
+  }
+
+  // awan.js dimuat sebagai modul, jadi bisa siap sedikit lebih lambat dari berkas ini.
+  function tungguAwan() {
+    if (window.PecahanAwan) return Promise.resolve(window.PecahanAwan);
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('awan.js tidak termuat')), 15000);
+      window.addEventListener('pecahan:awan-siap', () => { clearTimeout(timer); resolve(window.PecahanAwan); }, { once: true });
+    });
+  }
+  const PESAN_AWAN_GAGAL = 'Aplikasi belum termuat lengkap. Muat ulang halaman saat ada internet, ya.';
 
   let currentUser = {
     role: 'siswa', // 'siswa' or 'admin'
@@ -371,6 +394,7 @@
 
     if (starsEl) starsEl.textContent = currentUser.stars !== undefined ? currentUser.stars : 99;
     if (coinsEl) coinsEl.textContent = currentUser.coins !== undefined ? currentUser.coins : 999;
+    simpanHadiah();
   }
 
   // -------------------------------------------------------------
@@ -419,7 +443,10 @@
   const btnStudentLogin   = document.getElementById('btnStudentLogin');
   const mainLoginCard     = document.getElementById('mainLoginCard');
 
-  function doStudentLogin() {
+  let sedangMasuk = false;
+
+  async function doStudentLogin() {
+    if (sedangMasuk) return;
     const nama  = studentNameInput  ? studentNameInput.value.trim()  : '';
     const absen = studentNumberInput ? studentNumberInput.value.trim() : '';
 
@@ -443,40 +470,53 @@
       return;
     }
 
-    if (!Data.absenTerdaftar(absen)) {
-      showLoginAlert(`Nomor absen ${parseInt(absen, 10)} tidak ada di daftar kelas. Cek lagi, atau tanya gurumu.`);
-      if (studentNumberInput) studentNumberInput.focus();
+    const tolak = (pesan) => {
+      sedangMasuk = false;
+      setLoginBtnLoading(false);
+      if (mainLoginCard) mainLoginCard.classList.remove('card-submitting');
+      showLoginAlert(pesan);
       sfx.wrong();
-      return;
-    }
+    };
 
     hideLoginAlert();
-
-    // Loading animation
+    sedangMasuk = true;
     setLoginBtnLoading(true);
     if (mainLoginCard) mainLoginCard.classList.add('card-submitting');
+
+    try {
+      await (await tungguAwan()).masukSiswa();
+    } catch (e) {
+      tolak(e.pesan || PESAN_AWAN_GAGAL);
+      return;
+    }
+    // Daftar kelas baru terbaca setelah masuk.
+    if (!Data.absenTerdaftar(absen)) {
+      tolak(`Nomor absen ${parseInt(absen, 10)} tidak ada di daftar kelas. Cek lagi, atau tanya gurumu.`);
+      if (studentNumberInput) studentNumberInput.focus();
+      return;
+    }
 
     sfx.celebrate();
     confetti.burst(55);
 
-    // Persist to localStorage
-    localStorage.setItem('studentName',   nama);
-    localStorage.setItem('studentNumber', absen);
-
-    // Update session state
+    // Bintang dan koin dari kunjungan sebelumnya di HP ini
+    const nomor = parseInt(absen, 10);
     currentUser = {
       role: 'siswa',
       nama: nama,
-      absen: parseInt(absen, 10),
+      absen: nomor,
       avatar: '🚀',
       stars: 3,
       coins: 50,
-      bestQuizScore: 0,
-      bestGameScore: 0
+      bestGameScore: 0,
+      ...bacaHadiah()[nomor],
+      bestQuizScore: 0
     };
+    siswaMasuk = true;
 
     // Smooth transition after short delay
     setTimeout(() => {
+      sedangMasuk = false;
       setLoginBtnLoading(false);
       if (mainLoginCard) mainLoginCard.classList.remove('card-submitting');
       switchScreen('mainMenu');
@@ -505,24 +545,7 @@
     studentNumberInput.addEventListener('input', hideLoginAlert);
   }
 
-  // ── LEGACY: old siswa form (kept for backward compat if DOM still present) ──
-  const btnMasukSiswa  = document.getElementById('btnMasukSiswa');
-  const inputSiswaNama = document.getElementById('siswaNama');
-  const inputSiswaAbsen = document.getElementById('siswaAbsen');
-
-  if (btnMasukSiswa) {
-    btnMasukSiswa.addEventListener('click', () => {
-      const nama  = inputSiswaNama  ? inputSiswaNama.value.trim()  : '';
-      const absen = inputSiswaAbsen ? inputSiswaAbsen.value.trim() : '';
-      if (!nama) { sfx.wrong(); alert('Silakan masukkan Nama Lengkap Siswa!'); return; }
-      if (!absen) { sfx.wrong(); alert('Silakan masukkan Nomor Absen siswa!'); return; }
-      currentUser = { role: 'siswa', nama, absen: parseInt(absen, 10), avatar: '🚀', stars: 3, coins: 50, bestQuizScore: 0, bestGameScore: 0 };
-      sfx.celebrate(); confetti.burst(50); switchScreen('mainMenu');
-    });
-  }
-
-  // ── ADMIN MODAL HANDLER (Portal Guru - Pak Adnan) ──
-  // ── ADMIN MODAL HANDLER (Portal Guru - Pak Adnan) ──
+  // ── ADMIN MODAL HANDLER (Portal Guru) ──
   const adminLoginModal        = document.getElementById('adminLoginModal');
   const adminModalCard         = document.getElementById('adminModalCard');
   const btnOpenAdminModal      = document.getElementById('btnOpenAdminModal');
@@ -535,7 +558,6 @@
   const modalAdminPassword     = document.getElementById('modalAdminPassword');
   const adminModalAlert        = document.getElementById('adminModalAlert');
   const adminModalAlertText    = document.getElementById('adminModalAlertText');
-  const btnAutoFillAdmin       = document.getElementById('btnAutoFillAdmin');
   const btnToggleAdminPassword = document.getElementById('btnToggleAdminPassword');
   const iconToggleAdminPassword = document.getElementById('iconToggleAdminPassword');
   const formAdminLoginModal    = document.getElementById('formAdminLoginModal');
@@ -555,7 +577,7 @@
     if (adminLoginModal) adminLoginModal.classList.add('hidden');
     if (btnSubmitAdminLogin) {
       btnSubmitAdminLogin.disabled = false;
-      if (adminSubmitText) adminSubmitText.textContent = 'Masuk Portal Admin';
+      if (adminSubmitText) adminSubmitText.textContent = 'Masuk Guru';
       if (adminSubmitIcon) adminSubmitIcon.className = 'fa-solid fa-arrow-right-to-bracket';
     }
     sfx.click();
@@ -574,81 +596,67 @@
   }
 
   // Auto-Fill Helper Chip
-  if (btnAutoFillAdmin) {
-    btnAutoFillAdmin.addEventListener('click', () => {
-      sfx.star();
-      if (modalAdminEmail) modalAdminEmail.value = 'adnanbahar@gmail.com';
-      if (modalAdminPassword) modalAdminPassword.value = 'adnan';
-      if (adminModalAlert) adminModalAlert.classList.add('hidden');
-      confetti.burst(20);
+  let sedangMasukGuru = false;
 
-      // Visual flash feedback on button
-      const originalHtml = btnAutoFillAdmin.innerHTML;
-      btnAutoFillAdmin.innerHTML = '<i class="fa-solid fa-check"></i> Terisi!';
-      btnAutoFillAdmin.style.background = 'linear-gradient(135deg, #059669 0%, #10b981 100%)';
-      setTimeout(() => {
-        btnAutoFillAdmin.innerHTML = originalHtml;
-        btnAutoFillAdmin.style.background = '';
-      }, 1200);
-    });
+  function tolakLoginGuru(pesan) {
+    sfx.wrong();
+    if (adminModalAlert) {
+      adminModalAlertText.textContent = pesan;
+      adminModalAlert.classList.remove('hidden');
+    }
+    if (adminModalCard) {
+      adminModalCard.classList.remove('shake');
+      void adminModalCard.offsetWidth; // force reflow
+      adminModalCard.classList.add('shake');
+    }
+    if (modalAdminPassword) {
+      modalAdminPassword.focus();
+      modalAdminPassword.select();
+    }
   }
 
-  function submitAdminLogin() {
-    const email    = modalAdminEmail    ? modalAdminEmail.value.trim().toLowerCase()    : '';
-    const password = modalAdminPassword ? modalAdminPassword.value.trim() : '';
-
-    if (email === 'adnanbahar@gmail.com' && password === 'adnan') {
-      // Loading State feedback
-      if (btnSubmitAdminLogin) {
-        btnSubmitAdminLogin.disabled = true;
-        if (adminSubmitText) adminSubmitText.textContent = 'Memverifikasi...';
-        if (adminSubmitIcon) adminSubmitIcon.className = 'fa-solid fa-spinner fa-spin';
-      }
-
-      currentUser = {
-        role: 'admin',
-        nama: 'Pak Adnan Bahar (Guru)',
-        absen: 'Admin',
-        avatar: '👨‍🏫',
-        stars: 99,
-        coins: 999,
-        bestQuizScore: 100,
-        bestGameScore: 999
-      };
-
-      sfx.celebrate();
-      confetti.burst(70);
-
-      setTimeout(() => {
-        closeAdminModal();
-        switchScreen('mainMenu');
-      }, 450);
-    } else {
-      sfx.wrong();
-      if (adminModalAlert) {
-        const errorMsg = !email || !password 
-          ? 'Silakan lengkapi email dan kata sandi terlebih dahulu!'
-          : 'Email atau kata sandi tidak cocok. Silakan periksa kembali!';
-        if (adminModalAlertText) {
-          adminModalAlertText.textContent = errorMsg;
-        } else {
-          adminModalAlert.textContent = errorMsg;
-        }
-        adminModalAlert.classList.remove('hidden');
-      }
-
-      // Trigger card shake animation
-      if (adminModalCard) {
-        adminModalCard.classList.remove('shake');
-        void adminModalCard.offsetWidth; // force reflow
-        adminModalCard.classList.add('shake');
-      }
-
-      if (modalAdminPassword) {
-        modalAdminPassword.focus();
-        modalAdminPassword.select();
-      }
+  async function submitAdminLogin() {
+    if (sedangMasukGuru) return;
+    const email = modalAdminEmail ? modalAdminEmail.value.trim() : '';
+    const password = modalAdminPassword ? modalAdminPassword.value : '';
+    if (!email || !password) {
+      tolakLoginGuru('Silakan lengkapi email dan kata sandi terlebih dahulu!');
+      return;
     }
+
+    sedangMasukGuru = true;
+    btnSubmitAdminLogin.disabled = true;
+    adminSubmitText.textContent = 'Memverifikasi...';
+    adminSubmitIcon.className = 'fa-solid fa-spinner fa-spin';
+    let nama;
+    try {
+      nama = await (await tungguAwan()).masukGuru(email, password);
+    } catch (e) {
+      btnSubmitAdminLogin.disabled = false;
+      adminSubmitText.textContent = 'Masuk Guru';
+      adminSubmitIcon.className = 'fa-solid fa-arrow-right-to-bracket';
+      tolakLoginGuru(e.pesan || PESAN_AWAN_GAGAL);
+      return;
+    } finally {
+      sedangMasukGuru = false;
+    }
+
+    modalAdminPassword.value = '';
+    siswaMasuk = false;
+    currentUser = {
+      role: 'admin',
+      nama: `${nama} (Guru)`,
+      absen: 'Admin',
+      avatar: '👨‍🏫',
+      stars: 99,
+      coins: 999,
+      bestQuizScore: 100,
+      bestGameScore: 999
+    };
+    sfx.celebrate();
+    confetti.burst(70);
+    closeAdminModal();
+    switchScreen('mainMenu');
   }
 
   if (btnOpenAdminModal)      btnOpenAdminModal.addEventListener('click', openAdminModal);
@@ -689,25 +697,6 @@
     }
   });
 
-  // ── LEGACY: old admin form if DOM still present ──
-  const btnMasukAdmin  = document.getElementById('btnMasukAdmin');
-  const inputAdminEmail = document.getElementById('adminEmail');
-  const adminPasswordInput = document.getElementById('adminPassword');
-
-  if (btnMasukAdmin) {
-    btnMasukAdmin.addEventListener('click', () => {
-      const email    = inputAdminEmail    ? inputAdminEmail.value.trim().toLowerCase() : '';
-      const password = adminPasswordInput ? adminPasswordInput.value.trim() : '';
-      if (email === 'adnanbahar@gmail.com' && password === 'adnan') {
-        currentUser = { role: 'admin', nama: 'Pak Adnan Bahar (Guru)', absen: 'Admin', avatar: '👨‍🏫', stars: 99, coins: 999, bestQuizScore: 100, bestGameScore: 999 };
-        sfx.celebrate(); confetti.burst(60); switchScreen('mainMenu');
-      } else {
-        sfx.wrong();
-        alert('Kredensial Admin salah!\n\nSilakan gunakan:\nUsername: adnanbahar@gmail.com\nPassword: adnan');
-      }
-    });
-  }
-
   // Avatar items (legacy login form support)
   const avatarItems = document.querySelectorAll('.avatar-item');
   let selectedAvatar = '🚀';
@@ -737,19 +726,6 @@
       tabAdmin.classList.add('active'); tabSiswa.classList.remove('active');
       if (formAdmin) formAdmin.classList.add('active');
       if (formSiswa) formSiswa.classList.remove('active');
-      sfx.click();
-    });
-  }
-
-  // Legacy password toggle
-  const btnTogglePassword = document.getElementById('btnTogglePassword');
-  if (btnTogglePassword && adminPasswordInput) {
-    btnTogglePassword.addEventListener('click', () => {
-      const isPwd = adminPasswordInput.type === 'password';
-      adminPasswordInput.type = isPwd ? 'text' : 'password';
-      btnTogglePassword.innerHTML = isPwd
-        ? '<i class="fa-solid fa-eye-slash"></i>'
-        : '<i class="fa-solid fa-eye"></i>';
       sfx.click();
     });
   }
@@ -946,10 +922,12 @@
     // Reset admin modal inputs
     const modalAdminEmail = document.getElementById('modalAdminEmail');
     const modalAdminPassword = document.getElementById('modalAdminPassword');
-    if (modalAdminEmail) modalAdminEmail.value = 'adnanbahar@gmail.com';
-    if (modalAdminPassword) modalAdminPassword.value = 'adnan';
+    if (modalAdminEmail) modalAdminEmail.value = '';
+    if (modalAdminPassword) modalAdminPassword.value = '';
+    if (currentUser.role === 'admin') window.PecahanAwan.keluarGuru();
 
     // Reset user state to unauthenticated
+    siswaMasuk = false;
     currentUser = {
       role: 'siswa',
       nama: '',
@@ -1838,7 +1816,6 @@
       if (currentUser) {
         currentUser.coins = (currentUser.coins || 50) + 10;
         currentUser.stars = (currentUser.stars || 3) + 1;
-        try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser)); } catch (e) {}
         updateHeaderProfile();
         updateGameHubHeader();
       }
@@ -2964,7 +2941,6 @@
       if (currentUser) {
         currentUser.coins = (currentUser.coins || 50) + 15;
         currentUser.stars = (currentUser.stars || 3) + 1;
-        try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser)); } catch (e) {}
         updateHeaderProfile();
         updateGameHubHeader();
       }
@@ -3520,19 +3496,15 @@
 
     // Simpan percobaan (guru yang mencoba kuis tidak dicatat)
     if (currentUser.role === 'siswa') {
-      Data.tambahNilai({
-        // Akhiran acak: nilai dari banyak HP digabung di panel guru, jadi id harus unik.
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      window.PecahanAwan.simpanNilai({
         absen: currentUser.absen,
         nama: currentUser.nama,
-        tanggal: Data.sekarang(),
         nilai: quizScore,
-        correct: correctAnswersCount,
-        total: quizQuestionsBank.length,
+        benar: correctAnswersCount,
+        salah: wrongAnswersCount,
         durasiTotal: quizAnswers.reduce((n, j) => n + j.detik, 0),
         jawaban: quizAnswers
       });
-      window.PecahanSync.kirimAntrean();
     }
     Latihan.tampilkanBanner();
 
@@ -3557,12 +3529,12 @@
     const hasilViewAdmin = document.getElementById('hasilViewAdmin');
     const hasilSubtitle = document.getElementById('hasilSubtitle');
 
-    if (currentUser.role === 'admin') {
+    if (currentUser.role === 'admin' && window.PecahanAwan.guruMasuk()) {
       hasilViewSiswa.classList.add('hidden');
       hasilViewAdmin.classList.remove('hidden');
       hasilSubtitle.textContent = 'Rekap Nilai Siswa Kelas & Data Evaluasi Pembelajaran';
+      btnImporLama.classList.toggle('hidden', !Data.adaDataLama());
       renderAdminDashboard();
-      refreshRemoteRecords(false);
     } else {
       hasilViewAdmin.classList.add('hidden');
       hasilViewSiswa.classList.remove('hidden');
@@ -3692,30 +3664,55 @@
   const adminNoteModalAlert    = document.getElementById('adminNoteModalAlert');
   const adminNoteModalAlertText = document.getElementById('adminNoteModalAlertText');
 
-  // Ambil nilai kiriman HP siswa, lalu segarkan tabel (hanya jika config.js sudah diisi)
-  const btnAmbilNilai = document.getElementById('btnAmbilNilai');
+  // Nilai baru langsung muncul, di panel guru maupun di riwayat siswa.
+  window.addEventListener('pecahan:nilai', () => {
+    Latihan.tampilkanBanner();
+    if (screens.hasil.classList.contains('active')) renderHasilScreen();
+  });
 
-  async function refreshRemoteRecords(isManual) {
-    if (!window.PecahanSync.aktif) return;
-    if (btnAmbilNilai) btnAmbilNilai.disabled = true;
-    const hasil = await window.PecahanSync.ambilNilai(isManual);
-    if (btnAmbilNilai) btnAmbilNilai.disabled = false;
-    if (hasil.ok) renderAdminDashboard();
-    if (isManual && hasil.pesan) alert(hasil.pesan);
-  }
-
-  if (btnAmbilNilai && window.PecahanSync.aktif) {
-    btnAmbilNilai.classList.remove('hidden');
-    btnAmbilNilai.addEventListener('click', () => {
-      sfx.click();
-      refreshRemoteRecords(true);
+  // Semua perubahan oleh guru ditulis ke Firestore; kegagalan (mis. internet putus) diberitahukan.
+  function tulisGuru(janji) {
+    return janji.then(() => true, (e) => {
+      console.warn('Firestore:', e.code || e);
+      alert('Belum tersimpan. Periksa internet, lalu coba lagi.');
+      return false;
     });
   }
+
+  // Sekali pakai: memindahkan nilai versi lama dari perangkat ini ke Firestore
+  const btnImporLama = document.getElementById('btnImporLama');
+  btnImporLama.addEventListener('click', async () => {
+    const lama = Data.dataLama();
+    const ok = await tanyaDialog({
+      judul: 'Impor data lama?',
+      teks: `Ada ${lama.nilai.length} nilai di perangkat ini yang akan dipindahkan ke Firestore. Cukup dilakukan sekali di setiap HP.`,
+      ya: 'Impor',
+      tidak: 'Batal'
+    });
+    if (!ok) return;
+    btnImporLama.disabled = true;
+    try {
+      const jumlah = await window.PecahanAwan.imporDataLama();
+      btnImporLama.classList.add('hidden');
+      alert(`Selesai. ${jumlah} nilai dipindahkan.`);
+    } catch (e) {
+      console.warn('Impor:', e.code || e);
+      alert('Impor terhenti. Periksa internet, lalu tekan lagi. Nilai yang sudah masuk tidak akan tercatat dua kali.');
+    }
+    btnImporLama.disabled = false;
+  });
 
   function statusNilai(nilai) {
     if (nilai >= 85) return { kelas: 'perfect', teks: 'Tuntas (Sangat Baik)' };
     if (nilai >= Data.KKM) return { kelas: 'good', teks: 'Tuntas' };
     return { kelas: 'need-practice', teks: 'Perlu Remedial' };
+  }
+
+  function pesanTabelKosong() {
+    const status = window.PecahanAwan.statusGuru();
+    if (status === 'memuat') return 'Memuat nilai...';
+    if (status === 'gagal') return 'Nilai tidak bisa dibaca. Pastikan firestore.rules sudah di-Publish, lalu keluar dan masuk lagi.';
+    return Data.bacaNilai().length ? 'Tidak ada data pengerjaan siswa yang sesuai dengan filter.' : 'Belum ada siswa yang mengerjakan kuis.';
   }
 
   const absenTerbuka = new Set(); // siswa yang percobaan lainnya sedang dibuka
@@ -3751,7 +3748,7 @@
     if (!adminDataTableBody) return;
 
     if (filtered.length === 0) {
-      adminDataTableBody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: #94a3b8; padding: 24px;">Tidak ada data pengerjaan siswa yang sesuai dengan filter.</td></tr>`;
+      adminDataTableBody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: #94a3b8; padding: 24px;">${pesanTabelKosong()}</td></tr>`;
       return;
     }
 
@@ -3891,9 +3888,7 @@
     aturWaktu.value = String(p.waktu);
     daftarKelasEl.innerHTML = '';
     p.daftar.forEach((s) => tambahBarisSiswa(s.absen, s.nama));
-    pesanPengaturan.textContent = p.belumTerkirim && window.PecahanSync.aktif
-      ? 'Perubahan terakhir belum terkirim ke HP siswa. Tekan Simpan untuk mengirim lagi.'
-      : '';
+    pesanPengaturan.textContent = '';
   }
 
   document.getElementById('btnTambahSiswa').addEventListener('click', () => {
@@ -3919,11 +3914,19 @@
       return;
     }
 
-    Data.tulisPengaturan({ waktu: aturWaktu.value, daftar, belumTerkirim: window.PecahanSync.aktif });
     pesanPengaturan.textContent = 'Menyimpan...';
-    const hasil = await window.PecahanSync.kirimPengaturan(true);
+    try {
+      await window.PecahanAwan.simpanPengaturan({
+        waktu: Number(aturWaktu.value),
+        daftar: daftar.map((s) => ({ absen: s.absen, nama: Data.teksAman(s.nama, 60) }))
+      });
+    } catch (err) {
+      pesanPengaturan.textContent = 'Belum tersimpan. Periksa internet, lalu tekan Simpan lagi.';
+      sfx.wrong();
+      return;
+    }
     renderPengaturan();
-    pesanPengaturan.textContent = hasil.pesan;
+    pesanPengaturan.textContent = 'Pengaturan tersimpan dan dikirim ke HP siswa.';
     sfx.pop();
     renderAdminDashboard();
   });
@@ -3933,7 +3936,6 @@
     if (!modalNoteStudentSelect) return;
     const siswa = new Map(); // absen -> nama
     Data.bacaPengaturan().daftar.forEach((s) => siswa.set(s.absen, s.nama));
-    Object.values(Data.bacaCatatan()).forEach((c) => { if (!siswa.get(c.absen)) siswa.set(c.absen, c.nama); });
     Data.perSiswa().forEach((s) => siswa.set(s.absen, s.nama));
 
     modalNoteStudentSelect.innerHTML = '';
@@ -4043,7 +4045,6 @@
       }
 
       const absen = modalNoteStudentSelect ? modalNoteStudentSelect.value : '';
-      const selectedOpt = modalNoteStudentSelect ? modalNoteStudentSelect.options[modalNoteStudentSelect.selectedIndex] : null;
       const noteText = modalNoteTextarea ? modalNoteTextarea.value.trim() : '';
       const tag = modalNoteTagSelect ? modalNoteTagSelect.value : 'Tuntas';
 
@@ -4063,7 +4064,15 @@
         return;
       }
 
-      Data.simpanCatatan(absen, selectedOpt.dataset.nama, tag, noteText, false);
+      // Catatan menempel pada percobaan kuis, jadi siswa harus sudah mengerjakan.
+      if (!Data.percobaanAbsen(absen).length) {
+        sfx.wrong();
+        adminNoteModalAlertText.textContent = 'Siswa ini belum mengerjakan kuis, jadi belum bisa diberi catatan.';
+        adminNoteModalAlert.classList.remove('hidden');
+        return;
+      }
+
+      tulisGuru(window.PecahanAwan.simpanCatatan([{ absen, tag, teks: Data.teksAman(noteText, 600), otomatis: false }]));
       sfx.celebrate();
       confetti.burst(50);
       closeStudentNoteModal();
@@ -4080,7 +4089,7 @@
 
       const ok = confirm(`Hapus catatan guru untuk siswa absen ${absen}?`);
       if (ok) {
-        Data.hapusCatatan(absen);
+        tulisGuru(window.PecahanAwan.hapusCatatan(absen));
         sfx.pop();
         closeStudentNoteModal();
         renderAdminDashboard();
@@ -4089,13 +4098,15 @@
   }
 
   document.getElementById('btnAutoNotes').addEventListener('click', () => {
-    const { diisi, dilewati } = Data.isiCatatanOtomatis();
-    renderAdminDashboard();
-    sfx.pop();
-    alert(diisi + dilewati === 0
-      ? 'Belum ada siswa yang mengerjakan kuis.'
-      : `${diisi} catatan diisi otomatis.` +
-        (dilewati ? `\n${dilewati} catatan yang ditulis sendiri oleh guru tidak diubah.` : ''));
+    const { daftar, dilewati } = Data.susunCatatanOtomatis();
+    tulisGuru(window.PecahanAwan.simpanCatatan(daftar)).then((ok) => {
+      if (!ok) return;
+      sfx.pop();
+      alert(daftar.length + dilewati === 0
+        ? 'Belum ada siswa yang mengerjakan kuis.'
+        : `${daftar.length} catatan diisi otomatis.` +
+          (dilewati ? `\n${dilewati} catatan yang ditulis sendiri oleh guru tidak diubah.` : ''));
+    });
   });
 
   if (btnAdminQuickNote) {
@@ -4153,19 +4164,14 @@
     btnResetData.addEventListener('click', async () => {
       const ok = await tanyaDialog({
         judul: 'Hapus semua nilai?',
-        teks: 'Semua nilai kuis di perangkat ini akan hilang dan tidak bisa dikembalikan. ' +
-          (window.PecahanSync.aktif
-            ? 'Nilai di Google Sheets tetap ada dan akan muncul lagi saat nilai diambil. Hapus juga di sana bila perlu. '
-            : '') +
+        teks: 'Semua nilai kuis dan catatan kelas ini di Firestore akan hilang dan tidak bisa dikembalikan. ' +
           'Ketik HAPUS untuk melanjutkan.',
         ya: 'Hapus semua',
         tidak: 'Batal',
         kata: 'HAPUS'
       });
-      if (ok) {
-        Data.hapusSemuaNilai();
+      if (ok && await tulisGuru(window.PecahanAwan.hapusSemuaNilai())) {
         sfx.pop();
-        renderAdminDashboard();
         alert('Seluruh data nilai berhasil dihapus.');
       }
     });
