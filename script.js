@@ -7,7 +7,7 @@
  * 3. Session & Role Management (Siswa & Admin: adnanbahar@gmail.com / adnan)
  * 4. Interactive Fraction Visualizer (SVG Pizza & Bar Simulator)
  * 5. Game Engine ("Koki Pizza Pecahan")
- * 6. Interactive Quiz System (10 Soal + Timer + Pembahasan)
+ * 6. Interactive Quiz System (13 Soal + Timer + Pembahasan)
  * 7. Score & History Engine + Admin Dashboard & CSV Export
  * ===================================================================
  */
@@ -199,7 +199,9 @@
   // -------------------------------------------------------------
   // 3. STATE & STORAGE MANAGEMENT
   // -------------------------------------------------------------
-  const STORAGE_KEY_RECORDS = 'pecahan_seru_quiz_records_v1';
+  const Data = window.PecahanData; // nilai, catatan, daftar kelas, pengaturan (nilai.js)
+  const Level = window.PecahanLevel; // level dan soal ketiga game (level.js)
+  const Latihan = window.PecahanLatihan; // menu Latihan, banner remedial, pesan miskonsepsi (latihan.js)
   const STORAGE_KEY_USER_PROFILE = 'pecahan_seru_current_user_v1';
 
   let currentUser = {
@@ -213,132 +215,36 @@
     bestGameScore: 0
   };
 
-  // Pre-seed some demo data if local storage is empty for a rich initial presentation
-  function seedDefaultRecords() {
-    const existing = localStorage.getItem(STORAGE_KEY_RECORDS);
-    if (!existing) {
-      const initialRecords = [
-        { id: '1', absen: 1, nama: 'Ahmad Fauzi', score: 90, correct: 9, total: 10, time: '2026-09-12 08:30', role: 'siswa' },
-        { id: '2', absen: 4, nama: 'Citra Kirana', score: 100, correct: 10, total: 10, time: '2026-09-12 08:45', role: 'siswa' },
-        { id: '3', absen: 7, nama: 'Dinda Permata', score: 80, correct: 8, total: 10, time: '2026-09-12 09:15', role: 'siswa' },
-        { id: '4', absen: 12, nama: 'Gilang Ramadhan', score: 60, correct: 6, total: 10, time: '2026-09-12 09:40', role: 'siswa' },
-        { id: '5', absen: 15, nama: 'Rian Pratama', score: 90, correct: 9, total: 10, time: '2026-09-13 10:10', role: 'siswa' }
-      ];
-      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(initialRecords));
-    }
-  }
-  seedDefaultRecords();
+  // Dialog tanya. Mengembalikan true jika disetujui.
+  // Jika "kata" diisi, tombol setuju baru aktif setelah kata itu diketik.
+  function tanyaDialog({ judul, teks, ya, tidak, kata }) {
+    const modal = document.getElementById('tanyaModal');
+    const input = document.getElementById('tanyaInput');
+    const btnYa = document.getElementById('tanyaYa');
+    const btnTidak = document.getElementById('tanyaTidak');
+    document.getElementById('tanyaJudul').textContent = judul;
+    document.getElementById('tanyaTeks').textContent = teks;
+    btnYa.textContent = ya;
+    btnTidak.textContent = tidak;
+    input.value = '';
+    input.classList.toggle('hidden', !kata);
+    btnYa.disabled = !!kata;
+    modal.classList.remove('hidden');
+    (kata ? input : btnYa).focus();
+    sfx.pop();
 
-  function getQuizRecords() {
-    try {
-      const data = localStorage.getItem(STORAGE_KEY_RECORDS);
-      return data ? JSON.parse(data) : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveQuizRecord(record) {
-    const records = getQuizRecords();
-    records.unshift(record);
-    localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
-  }
-
-  // ── CATATAN SISWA KHUSUS DARI GURU (PAK ADNAN) ──
-  const STORAGE_KEY_STUDENT_NOTES = 'pecahan_seru_student_notes_v1';
-
-  function seedDefaultStudentNotes() {
-    const existing = localStorage.getItem(STORAGE_KEY_STUDENT_NOTES);
-    if (!existing) {
-      const initialNotes = {
-        'ahmad fauzi': {
-          absen: 1,
-          nama: 'Ahmad Fauzi',
-          tag: 'Tuntas',
-          note: 'Pemahaman konsep pecahan senilai sudah sangat baik. Tingkatkan latihan mandiri pada operasi pengurangan pecahan penyebut berbeda.',
-          date: '2026-09-15 09:30',
-          teacher: 'Pak Adnan Bahar, S.Pd.'
-        },
-        'citra kirana': {
-          absen: 4,
-          nama: 'Citra Kirana',
-          tag: 'Sangat Baik',
-          note: 'Luar biasa! Meraih nilai sempurna 100 pada kuis dan sangat teliti. Siap untuk materi pengayaan pecahan campuran lanjutan!',
-          date: '2026-09-18 10:15',
-          teacher: 'Pak Adnan Bahar, S.Pd.'
-        },
-        'gilang ramadhan': {
-          absen: 12,
-          nama: 'Gilang Ramadhan',
-          tag: 'Perlu Bimbingan',
-          note: 'Perlu bimbingan khusus pada perbandingan pecahan dan pembagian. Disarankan mengulang simulasi pizza dan berkonsultasi jika kesulitan.',
-          date: '2026-09-20 11:00',
-          teacher: 'Pak Adnan Bahar, S.Pd.'
-        },
-        'rian pratama': {
-          absen: 15,
-          nama: 'Rian Pratama',
-          tag: 'Sangat Baik',
-          note: 'Kemajuan belajar sangat pesat! Terus pertahankan ketelitian dan kecepatan dalam menyelesaikan kuis pecahan.',
-          date: '2026-09-21 08:30',
-          teacher: 'Pak Adnan Bahar, S.Pd.'
-        }
+    return new Promise((resolve) => {
+      const selesai = (hasil) => {
+        modal.classList.add('hidden');
+        input.oninput = btnYa.onclick = btnTidak.onclick = modal.onclick = modal.onkeydown = null;
+        resolve(hasil);
       };
-      localStorage.setItem(STORAGE_KEY_STUDENT_NOTES, JSON.stringify(initialNotes));
-    }
-  }
-  seedDefaultStudentNotes();
-
-  function getStudentNotes() {
-    try {
-      const data = localStorage.getItem(STORAGE_KEY_STUDENT_NOTES);
-      return data ? JSON.parse(data) : {};
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function saveStudentNote(nama, absen, note, tag) {
-    if (currentUser.role !== 'admin') {
-      alert('Akses Terbatas: Hanya Administrator (Pak Adnan) yang dapat menambah atau mengubah catatan siswa!');
-      return false;
-    }
-    if (!nama || !note) return false;
-
-    const notes = getStudentNotes();
-    const key = nama.trim().toLowerCase();
-    const now = new Date();
-    const dateStr = now.getFullYear() + '-' +
-      String(now.getMonth() + 1).padStart(2, '0') + '-' +
-      String(now.getDate()).padStart(2, '0') + ' ' +
-      String(now.getHours()).padStart(2, '0') + ':' +
-      String(now.getMinutes()).padStart(2, '0');
-
-    notes[key] = {
-      absen: absen || 1,
-      nama: nama.trim(),
-      tag: tag || 'Tuntas',
-      note: note.trim(),
-      date: dateStr,
-      teacher: 'Pak Adnan Bahar, S.Pd.'
-    };
-    localStorage.setItem(STORAGE_KEY_STUDENT_NOTES, JSON.stringify(notes));
-    return true;
-  }
-
-  function deleteStudentNote(nama) {
-    if (currentUser.role !== 'admin') {
-      alert('Akses Terbatas: Hanya Administrator (Pak Adnan) yang dapat menghapus catatan siswa!');
-      return false;
-    }
-    const notes = getStudentNotes();
-    const key = nama.trim().toLowerCase();
-    if (notes[key]) {
-      delete notes[key];
-      localStorage.setItem(STORAGE_KEY_STUDENT_NOTES, JSON.stringify(notes));
-      return true;
-    }
-    return false;
+      input.oninput = () => { btnYa.disabled = input.value.trim() !== kata; };
+      btnYa.onclick = () => selesai(true);
+      btnTidak.onclick = () => selesai(false);
+      modal.onclick = (e) => { if (e.target === modal) selesai(false); };
+      modal.onkeydown = (e) => { if (e.key === 'Escape') selesai(false); };
+    });
   }
 
   // -------------------------------------------------------------
@@ -351,6 +257,7 @@
     materi: document.getElementById('materiSection'),
     game: document.getElementById('gameSection'),
     kuis: document.getElementById('kuisSection'),
+    latihan: document.getElementById('latihanSection'),
     petunjuk: document.getElementById('petunjukSection'),
     hasil: document.getElementById('hasilSection')
   };
@@ -425,7 +332,11 @@
     }
 
     // Trigger on-enter hooks
-    if (screenName === 'mainMenu') updateHeaderProfile();
+    if (screenName === 'mainMenu') {
+      updateHeaderProfile();
+      Latihan.tampilkanBanner();
+    }
+    if (screenName === 'latihan') Latihan.bukaPilihan();
     if (screenName === 'hasil') renderHasilScreen();
     if (screenName === 'materi') renderPizzaVisualizer();
     if (screenName === 'game') {
@@ -528,6 +439,13 @@
     if (!/^\d+$/.test(absen)) {
       showLoginAlert('Nomor absen hanya boleh berupa angka.');
       if (studentNumberInput) { studentNumberInput.value = ''; studentNumberInput.focus(); }
+      sfx.wrong();
+      return;
+    }
+
+    if (!Data.absenTerdaftar(absen)) {
+      showLoginAlert(`Nomor absen ${parseInt(absen, 10)} tidak ada di daftar kelas. Cek lagi, atau tanya gurumu.`);
+      if (studentNumberInput) studentNumberInput.focus();
       sfx.wrong();
       return;
     }
@@ -876,6 +794,16 @@
       }, 140);
     });
   }
+
+  const menuBtnLatihan = document.getElementById('menuBtnLatihan');
+  menuBtnLatihan.addEventListener('click', () => {
+    sfx.pop();
+    menuBtnLatihan.style.transform = 'translateY(7px) scale(0.97)';
+    setTimeout(() => {
+      menuBtnLatihan.style.transform = '';
+      switchScreen('latihan');
+    }, 140);
+  });
 
   const menuBtnGame = document.getElementById('menuBtnGame');
   if (menuBtnGame) {
@@ -1421,15 +1349,16 @@
   const UT_CELL_COLORS = ['cell-blue','cell-yellow','cell-green','cell-orange','cell-pink','cell-purple'];
 
   // ── Question Bank ──
+  // level: lihat level.js. Soal tanpa level masuk level Mudah. explain: cukup satu kalimat.
   const UT_QUESTIONS = [
     // 1. Konsep Dasar
     { q: 'Apa yang dimaksud dengan pecahan?', vis: 'bar:3:4', opts: ['Bilangan bulat saja','Bagian dari keseluruhan','Bilangan negatif','Bilangan prima'], ans: 1,
-      explain: 'Pecahan adalah bagian dari keseluruhan. Contoh: 3/4 artinya 3 bagian dari 4 bagian total.' },
+      explain: 'Pecahan adalah bagian dari keseluruhan, misalnya 3/4 artinya 3 dari 4 bagian.' },
     { q: 'Sebuah apel dibagi 2 sama besar, masing-masing bagian = ?', vis: 'bar:1:2', opts: ['1/3','1/4','1/2','2/1'], ans: 2,
       explain: '1 dari 2 bagian sama besar = 1/2 (satu per dua).' },
     // 2. Pembilang & Penyebut
     { q: 'Pada pecahan 3/4, angka 3 disebut …', vis: 'frac:3:4', opts: ['Penyebut','Pecahan biasa','Pembilang','Bilangan cacah'], ans: 2,
-      explain: 'Angka di atas (3) = PEMBILANG. Angka di bawah (4) = PENYEBUT.' },
+      explain: 'Angka di atas (3) adalah pembilang, dan angka di bawah (4) adalah penyebut.' },
     { q: 'Pada pecahan 5/8, angka 8 disebut …', vis: 'frac:5:8', opts: ['Pembilang','Penyebut','Sisa','Faktor'], ans: 1,
       explain: 'Angka di bawah garis pecahan (8) = PENYEBUT, menunjukkan jumlah bagian total.' },
     { q: 'Berapa pembilang dari pecahan 2/7?', vis: 'frac:2:7', opts: ['7','9','2','14'], ans: 2,
@@ -1444,31 +1373,31 @@
     { q: 'Gambar menunjukkan berapa bagian berwarna?', vis: 'bar:3:6', opts: ['3/6','2/6','1/6','4/6'], ans: 0,
       explain: '3 dari 6 bagian berwarna = 3/6 (sama dengan 1/2).' },
     // 4. Membandingkan Pecahan
-    { q: 'Mana yang lebih BESAR?', vis: 'compare:1:2:1:3', opts: ['1/3','1/2','Sama besar','Tidak bisa dibandingkan'], ans: 1,
-      explain: '1/2 = 0,5 dan 1/3 ≈ 0,33, jadi 1/2 > 1/3.' },
+    { level: 'sulit', q: 'Mana yang lebih BESAR?', vis: 'compare:1:2:1:3', opts: ['1/3','1/2','Sama besar','Tidak bisa dibandingkan'], ans: 1,
+      explain: '1/2 = 3/6 dan 1/3 = 2/6, jadi 1/2 lebih besar.' },
     { q: 'Mana yang lebih KECIL: 3/4 atau 2/4?', vis: 'compare:3:4:2:4', opts: ['3/4','2/4','Sama besar','Keduanya nol'], ans: 1,
       explain: 'Penyebut sama (4), bandingkan pembilang: 2 < 3, jadi 2/4 < 3/4.' },
-    { q: 'Bandingkan: 1/4 … 1/2', vis: 'compare:1:4:1:2', opts: ['> (lebih besar)','= (sama)','< (lebih kecil)','Tidak bisa'], ans: 2,
-      explain: '1/4 = 0,25 dan 1/2 = 0,5, jadi 1/4 < 1/2.' },
+    { level: 'sedang', q: 'Bandingkan: 1/4 … 1/2', vis: 'compare:1:4:1:2', opts: ['> (lebih besar)','= (sama)','< (lebih kecil)','Tidak bisa'], ans: 2,
+      explain: '1/2 sama dengan 2/4, jadi 1/4 lebih kecil dari 1/2.' },
     // 5. Mengurutkan
-    { q: 'Urutkan dari terkecil ke terbesar: 1/2, 1/4, 3/4', vis: 'none', opts: ['1/4, 1/2, 3/4','3/4, 1/2, 1/4','1/2, 1/4, 3/4','1/4, 3/4, 1/2'], ans: 0,
-      explain: '1/4=0,25 < 1/2=0,5 < 3/4=0,75. Urutan benar: 1/4, 1/2, 3/4.' },
+    { level: 'sedang', q: 'Urutkan dari terkecil ke terbesar: 1/2, 1/4, 3/4', vis: 'none', opts: ['1/4, 1/2, 3/4','3/4, 1/2, 1/4','1/2, 1/4, 3/4','1/4, 3/4, 1/2'], ans: 0,
+      explain: 'Samakan penyebutnya menjadi 1/4, 2/4, dan 3/4, lalu urutkan pembilangnya.' },
     { q: 'Urutkan dari TERBESAR: 2/3, 1/3, 3/3', vis: 'none', opts: ['1/3, 2/3, 3/3','3/3, 2/3, 1/3','2/3, 3/3, 1/3','3/3, 1/3, 2/3'], ans: 1,
-      explain: '3/3=1 > 2/3 > 1/3. Urutan dari terbesar: 3/3, 2/3, 1/3.' },
+      explain: 'Penyebutnya sama, jadi urutkan pembilangnya dari yang terbesar: 3, 2, 1.' },
     // 6. Penjumlahan
-    { q: '1/4 + 1/4 = …', vis: 'frac:1:4', opts: ['1/2','2/8','2/4','1/8'], ans: 2,
+    { q: '1/4 + 1/4 = …', vis: 'frac:1:4', opts: ['1/4','2/8','2/4','1/8'], ans: 2,
       explain: '1/4 + 1/4 = 2/4 (penyebut sama, tambahkan pembilang).' },
     { q: '1/3 + 1/3 = …', vis: 'frac:1:3', opts: ['2/6','2/3','1/6','3/3'], ans: 1,
       explain: '1/3 + 1/3 = 2/3 (penyebut sama, pembilang: 1+1=2).' },
     { q: '2/5 + 1/5 = …', vis: 'frac:2:5', opts: ['3/5','3/10','1/5','2/5'], ans: 0,
       explain: '2/5 + 1/5 = 3/5 (penyebut sama: 2+1=3, penyebut tetap 5).' },
     // 7. Pecahan Senilai
-    { q: '2/4 dalam bentuk paling sederhana = …', vis: 'frac:2:4', opts: ['1/4','1/3','1/2','2/6'], ans: 2,
+    { level: 'sedang', q: '2/4 dalam bentuk paling sederhana = …', vis: 'frac:2:4', opts: ['1/4','1/3','1/2','2/6'], ans: 2,
       explain: '2/4 = 1/2 (bagi pembilang dan penyebut dengan 2).' },
     { q: 'Berapa nilai dari 4/4?', vis: 'frac:4:4', opts: ['0','4','2','1'], ans: 3,
       explain: '4/4 = 1 (satu), karena keseluruhan dibagi jadi 4 bagian, diambil semua 4 bagian.' },
-    { q: 'Pecahan manakah yang SENILAI dengan 1/2?', vis: 'frac:1:2', opts: ['2/6','2/4','1/3','3/8'], ans: 1,
-      explain: '2/4 = 1/2 karena 1×2=2 dan 2×2=4. Pecahan senilai didapat dengan mengalikan pembilang dan penyebut dengan angka yang sama.' },
+    { level: 'sedang', q: 'Pecahan manakah yang SENILAI dengan 1/2?', vis: 'frac:1:2', opts: ['2/6','2/4','1/3','3/8'], ans: 1,
+      explain: 'Pembilang dan penyebut 1/2 sama-sama dikali 2, hasilnya 2/4.' },
     // Extra
     { q: 'Kue dipotong 6 bagian sama besar. Adik makan 2 potong. Sisa kue = ?', vis: 'pie:4:6', opts: ['2/6','4/6','1/6','5/6'], ans: 1,
       explain: '6 - 2 = 4 potong tersisa dari 6 total = 4/6.' },
@@ -1483,6 +1412,7 @@
     pos: 0,          // 0 = belum mulai
     score: 0,
     qAnswered: 0,
+    asked: 0,
     turn: 1,
     rolling: false,
     waitingAnswer: false,
@@ -1490,6 +1420,13 @@
     gameOver: false,
     diceVal: 0
   };
+
+  // Penundaan yang batal sendiri kalau game dimulai ulang atau level diganti.
+  let utSesi = 0;
+  function utNanti(aksi, ms) {
+    const sesi = utSesi;
+    setTimeout(() => { if (sesi === utSesi) aksi(); }, ms);
+  }
 
   // ── DOM References ──
   const utBoardGrid    = document.getElementById('utBoardGrid');
@@ -1515,8 +1452,6 @@
   const utQuestionVisual = document.getElementById('utQuestionVisual');
   const utOptionsGrid  = document.getElementById('utOptionsGrid');
   const utFeedbackMsg  = document.getElementById('utFeedbackMsg');
-  const utFeedbackIcon = document.getElementById('utFeedbackIcon');
-  const utFeedbackText = document.getElementById('utFeedbackText');
   // Event modal
   const utEventModal   = document.getElementById('utEventModal');
   const utEventModalCard = document.getElementById('utEventModalCard');
@@ -1842,18 +1777,28 @@
 
   // ── Show Question ──
   let utCurrentQuestion = null;
-  function utShowQuestion(sq) {
+  let utSetelahSoal = null; // dijalankan setelah siswa menekan Lanjut
+
+  function utPilihSoal() {
+    const level = Level.kini('ut');
+    const bank = UT_QUESTIONS.filter((q) => (q.level || 'mudah') === level && q !== utCurrentQuestion);
+    // Bank soal Sedang dan Sulit sedikit, jadi lebih sering memakai soal acak dari level.js.
+    if (Math.random() < (level === 'mudah' ? 0.5 : 0.2)) return bank[Math.floor(Math.random() * bank.length)] || Level.soalUlarTangga(level);
+    return Level.soalUlarTangga(level);
+  }
+
+  function utShowQuestion(sq, setelahSoal) {
     if (!utQuestionModal) return;
     utState.waitingAnswer = true;
     if (btnRollDice) btnRollDice.disabled = true;
 
-    // Pick a random question
-    utCurrentQuestion = UT_QUESTIONS[Math.floor(Math.random() * UT_QUESTIONS.length)];
+    utSetelahSoal = setelahSoal;
+    utCurrentQuestion = utPilihSoal();
     const q = utCurrentQuestion;
 
-    if (utSqNum)         utSqNum.textContent     = `Kotak ${sq} — Ada Soal!`;
-    if (utQuestionText)  utQuestionText.textContent = q.q;
-    if (utFeedbackMsg)   { utFeedbackMsg.className = 'ut-question-feedback hidden'; }
+    if (utSqNum)         utSqNum.textContent     = sq === UT_BOARD_SIZE ? 'Soal di garis FINISH!' : `Kotak ${sq} — Ada Soal!`;
+    if (utQuestionText)  utQuestionText.innerHTML = Latihan.alat.html(q.q);
+    if (utFeedbackMsg)   utFeedbackMsg.classList.add('hidden');
 
     utBuildVisual(q.vis);
 
@@ -1863,7 +1808,7 @@
       q.opts.forEach((opt, idx) => {
         const btn = document.createElement('button');
         btn.className = 'ut-option-btn';
-        btn.textContent = opt;
+        btn.innerHTML = `<span>${Latihan.alat.html(opt)}</span>`;
         btn.addEventListener('click', () => utHandleAnswer(idx, btn));
         utOptionsGrid.appendChild(btn);
       });
@@ -1880,17 +1825,13 @@
     const correct = utCurrentQuestion.ans;
     const allBtns = utOptionsGrid ? utOptionsGrid.querySelectorAll('.ut-option-btn') : [];
     allBtns.forEach(b => b.disabled = true);
+    utState.asked++;
 
     if (selected === correct) {
       clickedBtn.classList.add('correct');
       utState.score += 10;
       utState.qAnswered++;
       sfx.correct();
-      if (utFeedbackMsg) {
-        utFeedbackMsg.className = 'ut-question-feedback feedback-correct';
-        if (utFeedbackIcon) utFeedbackIcon.textContent = '✅';
-        if (utFeedbackText) utFeedbackText.textContent = `Benar! +10 poin. ${utCurrentQuestion.explain}`;
-      }
       utAddLog(`✅ Jawaban benar! +10 skor (total: ${utState.score})`, 'log-correct');
       confetti.burst(30);
 
@@ -1905,22 +1846,40 @@
       clickedBtn.classList.add('wrong');
       allBtns[correct].classList.add('correct');
       sfx.wrong();
-      if (utFeedbackMsg) {
-        utFeedbackMsg.className = 'ut-question-feedback feedback-wrong';
-        if (utFeedbackIcon) utFeedbackIcon.textContent = '❌';
-        if (utFeedbackText) utFeedbackText.textContent = `Salah. ${utCurrentQuestion.explain}`;
-      }
       utAddLog(`❌ Jawaban salah. Pelajari lagi ya!`, 'log-wrong');
     }
 
     utUpdateHUD();
+    utTampilkanUmpan(selected === correct);
+  }
 
-    setTimeout(() => {
-      if (utQuestionModal) utQuestionModal.style.display = 'none';
+  // Kartu umpan balik seperti di kuis. Kalau salah, tombol Lanjut baru aktif setelah 3 detik.
+  function utTampilkanUmpan(benar) {
+    const q = utCurrentQuestion;
+    const { html } = Latihan.alat;
+    utFeedbackMsg.innerHTML = `
+      <div class="exp-header ${benar ? 'correct' : 'wrong'}">
+        <i class="fa-solid ${benar ? 'fa-circle-check' : 'fa-circle-xmark'}"></i>
+        <span>${benar ? 'Hebat! Jawabanmu Benar (+10 Poin)' : `Jawaban yang benar: ${html(q.opts[q.ans])}`}</span>
+      </div>
+      <p class="exp-text">${html(q.explain)}</p>
+      <button type="button" class="btn btn-primary" id="btnUtLanjut"></button>`;
+    utFeedbackMsg.classList.remove('hidden');
+    utFeedbackMsg.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+    const btnLanjut = document.getElementById('btnUtLanjut');
+    const hitungMundur = (sisa) => {
+      btnLanjut.disabled = sisa > 0;
+      btnLanjut.innerHTML = sisa > 0 ? `Baca dulu, ya... ${sisa}` : 'Lanjut <i class="fa-solid fa-arrow-right"></i>';
+      if (sisa > 0) utNanti(() => hitungMundur(sisa - 1), 1000);
+    };
+    hitungMundur(benar ? 0 : 3);
+    btnLanjut.addEventListener('click', () => {
+      sfx.click();
+      utQuestionModal.style.display = 'none';
       utState.waitingAnswer = false;
-      if (btnRollDice) btnRollDice.disabled = false;
-      utSetStatus('🎲', 'Tekan <strong>LEMPAR DADU</strong> untuk lanjut!');
-    }, 2200);
+      utSetelahSoal();
+    });
   }
 
   // ── Show Event Modal (snake or ladder) ──
@@ -1950,16 +1909,11 @@
 
     utEventModal.style.display = 'flex';
 
-    const handler = () => {
+    btnContinueAfterEvent.onclick = () => {
       utEventModal.style.display = 'none';
       utState.waitingContinue = false;
-      if (btnRollDice) btnRollDice.disabled = false;
-      if (btnContinueAfterEvent) btnContinueAfterEvent.removeEventListener('click', handler);
       callback();
     };
-    if (btnContinueAfterEvent) {
-      btnContinueAfterEvent.addEventListener('click', handler, { once: true });
-    }
   }
 
   // ── Move Pion Step by Step ──
@@ -1967,7 +1921,7 @@
     if (utState.pos === 0) {
       utState.pos = 1;
       utPositionPion(1);
-      setTimeout(() => utMovePionTo(targetSq, callback), 300);
+      utNanti(() => utMovePionTo(targetSq, callback), 300);
       return;
     }
 
@@ -1976,14 +1930,14 @@
       if (current >= targetSq) {
         utState.pos = targetSq;
         utPositionPion(targetSq);
-        setTimeout(callback, 300);
+        utNanti(callback, 300);
         return;
       }
       current++;
       utState.pos = current;
       utPositionPion(current);
       sfx.click();
-      setTimeout(step, 280);
+      utNanti(step, 280);
     };
     step();
   }
@@ -1991,41 +1945,82 @@
   function utMovePionTo(sq, callback) {
     utState.pos = sq;
     utPositionPion(sq);
-    setTimeout(callback, 400);
+    utNanti(callback, 400);
   }
 
-  // ── Check Win ──
-  function utCheckWin() {
-    if (utState.pos >= UT_BOARD_SIZE) {
-      utState.pos = UT_BOARD_SIZE;
-      utPositionPion(UT_BOARD_SIZE);
-      utState.gameOver = true;
-      if (btnRollDice) btnRollDice.disabled = true;
-      utAddLog(`🏆 MENANG! Kotak ${UT_BOARD_SIZE} tercapai dalam ${utState.turn} giliran!`, 'log-win');
-      sfx.celebrate();
-      confetti.burst(100);
+  // ── Sampai di FINISH ──
+  // Bintang dihitung dari jawaban, jadi siswa harus sudah menjawab minimal 3 soal.
+  const UT_MIN_SOAL = 3;
 
-      if (currentUser) {
-        if (!currentUser.bestGameScore || utState.score > currentUser.bestGameScore) {
-          currentUser.bestGameScore = utState.score;
-        }
-        currentUser.hasWonGame = true;
-        currentUser.stars = (currentUser.stars || 3) + 3;
-        currentUser.coins = (currentUser.coins || 50) + 30;
-        try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser)); } catch (e) {}
-        updateHeaderProfile();
-        updateGameHubHeader();
-      }
-
-      setTimeout(() => {
-        if (utFinalScore)   utFinalScore.textContent   = utState.score;
-        if (utFinalCorrect) utFinalCorrect.textContent = utState.qAnswered;
-        if (utFinalTurns)   utFinalTurns.textContent   = utState.turn;
-        if (utWinScreen)    utWinScreen.style.display  = 'flex';
-      }, 800);
-      return true;
+  function utSampaiFinish() {
+    if (utState.asked < UT_MIN_SOAL) {
+      utNanti(() => utShowQuestion(UT_BOARD_SIZE, utSampaiFinish), 400);
+      return;
     }
-    return false;
+    const hasil = Level.selesai('ut', utState.qAnswered, utState.asked);
+    utState.gameOver = true;
+    if (btnRollDice) btnRollDice.disabled = true;
+    utAddLog(`🏆 MENANG! Kotak ${UT_BOARD_SIZE} tercapai dalam ${utState.turn} giliran!`, 'log-win');
+    sfx.celebrate();
+    confetti.burst(100);
+
+    currentUser.bestGameScore = Math.max(currentUser.bestGameScore || 0, utState.score);
+    currentUser.hasWonGame = true;
+    currentUser.stars = (currentUser.stars || 0) + hasil.bintang;
+    currentUser.coins = (currentUser.coins || 0) + 30;
+    updateHeaderProfile();
+    updateGameHubHeader();
+
+    utNanti(() => {
+      if (utFinalScore)   utFinalScore.textContent   = utState.score;
+      if (utFinalCorrect) utFinalCorrect.textContent = `${utState.qAnswered}/${utState.asked}`;
+      if (utFinalTurns)   utFinalTurns.textContent   = utState.turn;
+      tampilkanHasilLevel(utWinScreen, hasil);
+      if (utWinScreen)    utWinScreen.style.display  = 'flex';
+    }, 800);
+  }
+
+  // Bintang, pesan, dan tombol level berikutnya di layar kemenangan.
+  function tampilkanHasilLevel(layar, { bintang, pesan, berikut }) {
+    layar.querySelectorAll('.win-star').forEach((el, i) => el.classList.toggle('kosong', i >= bintang));
+    layar.querySelector('.level-hasil').textContent = pesan;
+    const btn = layar.querySelector('.btn-level-berikut');
+    btn.classList.toggle('hidden', !berikut);
+    if (!berikut) return;
+    btn.textContent = `Main Level ${berikut.nama}`;
+    btn.onclick = () => {
+      sfx.click();
+      layar.style.display = 'none';
+      berikut.main();
+    };
+  }
+
+  // ── Tiba di sebuah kotak ──
+  function utTibaDi(sq, sudahPindah) {
+    utUpdateHUD();
+    if (sq >= UT_BOARD_SIZE) { utSampaiFinish(); return; }
+
+    const ular = sq in UT_SNAKES;
+    if (!sudahPindah && (ular || sq in UT_LADDERS)) {
+      const tujuan = ular ? UT_SNAKES[sq] : UT_LADDERS[sq];
+      if (ular) utAddLog(`🐍 Ular di kotak ${sq}! Turun ke ${tujuan}.`, 'log-snake');
+      else utAddLog(`🪜 Tangga di kotak ${sq}! Naik ke ${tujuan}.`, 'log-ladder');
+      utNanti(() => utShowEventModal(ular ? 'snake' : 'ladder', sq, tujuan, () => {
+        utMovePionTo(tujuan, () => utTibaDi(tujuan, true));
+      }), 300);
+    } else if (UT_QUESTION_SQUARES.has(sq)) {
+      utNanti(() => utShowQuestion(sq, utGantiGiliran), 400);
+    } else {
+      utGantiGiliran();
+    }
+  }
+
+  function utGantiGiliran() {
+    utState.rolling = false;
+    utState.turn++;
+    utUpdateHUD();
+    if (btnRollDice) btnRollDice.disabled = false;
+    utSetStatus('🎲', 'Tekan <strong>LEMPAR DADU</strong> untuk giliran berikutnya!');
   }
 
   // ── Roll Dice Handler ──
@@ -2040,7 +2035,13 @@
     if (dice) dice.classList.add('rolling');
 
     let rollCount = 0;
+    const sesi = utSesi;
     const rollInterval = setInterval(() => {
+      if (sesi !== utSesi) {
+        clearInterval(rollInterval);
+        if (dice) dice.classList.remove('rolling');
+        return;
+      }
       const tempVal = Math.floor(Math.random() * 6) + 1;
       if (utDiceFace) utDiceFace.querySelector('.dice-emoji').textContent = UT_DICE_FACES[tempVal - 1];
       rollCount++;
@@ -2061,83 +2062,15 @@
         utSetStatus('🚀', `Dadu <strong>${rolled}</strong>! Bergerak ke kotak ${targetPos}...`);
 
         // Move pion step by step
-        utMovePion(targetPos, () => {
-          utUpdateHUD();
-          const landedSq = utState.pos;
-
-          // Check win first
-          if (utCheckWin()) {
-            utState.rolling = false;
-            return;
-          }
-
-          // Check snake
-          if (landedSq in UT_SNAKES) {
-            const snakeTail = UT_SNAKES[landedSq];
-            utAddLog(`🐍 Ular di kotak ${landedSq}! Turun ke ${snakeTail}.`, 'log-snake');
-            setTimeout(() => {
-              utShowEventModal('snake', landedSq, snakeTail, () => {
-                utMovePionTo(snakeTail, () => {
-                  utState.pos = snakeTail;
-                  utUpdateHUD();
-                  // Check question
-                  if (UT_QUESTION_SQUARES.has(snakeTail)) {
-                    setTimeout(() => utShowQuestion(snakeTail), 400);
-                  }
-                  utState.rolling = false;
-                  utState.turn++;
-                  utUpdateHUD();
-                  if (btnRollDice) btnRollDice.disabled = false;
-                });
-              });
-            }, 300);
-          }
-          // Check ladder
-          else if (landedSq in UT_LADDERS) {
-            const ladderTop = UT_LADDERS[landedSq];
-            utAddLog(`🪜 Tangga di kotak ${landedSq}! Naik ke ${ladderTop}.`, 'log-ladder');
-            setTimeout(() => {
-              utShowEventModal('ladder', landedSq, ladderTop, () => {
-                utMovePionTo(ladderTop, () => {
-                  utState.pos = ladderTop;
-                  utUpdateHUD();
-                  if (utCheckWin()) { utState.rolling = false; return; }
-                  if (UT_QUESTION_SQUARES.has(ladderTop)) {
-                    setTimeout(() => utShowQuestion(ladderTop), 400);
-                  }
-                  utState.rolling = false;
-                  utState.turn++;
-                  utUpdateHUD();
-                  if (btnRollDice) btnRollDice.disabled = false;
-                });
-              });
-            }, 300);
-          }
-          // Check question
-          else if (UT_QUESTION_SQUARES.has(landedSq)) {
-            setTimeout(() => {
-              utShowQuestion(landedSq);
-              utState.rolling = false;
-              utState.turn++;
-              utUpdateHUD();
-            }, 400);
-          }
-          // Normal square
-          else {
-            utSetStatus('🎲', 'Tekan <strong>LEMPAR DADU</strong> untuk giliran berikutnya!');
-            utState.rolling = false;
-            utState.turn++;
-            utUpdateHUD();
-            if (btnRollDice) btnRollDice.disabled = false;
-          }
-        });
+        utMovePion(targetPos, () => utTibaDi(utState.pos));
       }
     }, 65);
   }
 
   // ── Initialize / Reset Game ──
   function initGameSession() {
-    utState = { pos: 0, score: 0, qAnswered: 0, turn: 1, rolling: false, waitingAnswer: false, waitingContinue: false, gameOver: false, diceVal: 0 };
+    utSesi++;
+    utState = { pos: 0, score: 0, qAnswered: 0, asked: 0, turn: 1, rolling: false, waitingAnswer: false, waitingContinue: false, gameOver: false, diceVal: 0 };
     utUpdateHUD();
 
     if (utBoardGrid) utGenerateBoard();
@@ -2256,6 +2189,7 @@
     }
 
     if (subviewId === 'gameLobbyView') {
+      Level.siapkan();
       updateGameHubHeader();
       const winModal = document.getElementById('gameHubWinModal');
       if (winModal) winModal.style.display = 'none';
@@ -2306,12 +2240,44 @@
     btnLaunchGameTimbangan.addEventListener('click', () => {
       sfx.celebrate();
       showGameSubScreen('gameViewTimbangan');
-      initScaleGame();
+      bukaModeTimbangan('timbang');
     });
   }
 
+  // Game Timbangan punya dua permainan: menimbang dan mengurutkan di garis bilangan.
+  let modeTimbangan = 'timbang';
+
+  function bukaModeTimbangan(mode) {
+    modeTimbangan = mode;
+    document.querySelectorAll('#gameViewTimbangan [data-mode]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+      b.setAttribute('aria-pressed', b.dataset.mode === mode);
+    });
+    document.getElementById('timbanganSubjudul').textContent = mode === 'urut'
+      ? 'Urutkan kartu pecahan di garis bilangan 0 sampai 1.'
+      : 'Bandingkan kedua piringan: Mana yang lebih besar, atau apakah sama?';
+    document.getElementById('modeTimbang').classList.toggle('hidden', mode !== 'timbang');
+    document.getElementById('modeUrut').classList.toggle('hidden', mode !== 'urut');
+    if (mode === 'urut') window.PecahanAktivitas.mulaiUrutkan();
+    else initScaleGame();
+  }
+
+  document.querySelectorAll('#gameViewTimbangan [data-mode]').forEach((b) => {
+    b.addEventListener('click', () => {
+      sfx.click();
+      bukaModeTimbangan(b.dataset.mode);
+    });
+  });
+
+  document.getElementById('btnLaunchGameUrutkan').addEventListener('click', () => {
+    sfx.celebrate();
+    showGameSubScreen('gameViewTimbangan');
+    bukaModeTimbangan('urut');
+  });
+
   // Universal Game Win Modal
-  function showGameHubWinModal({ title, subtitle, score, coins, accuracy, onPlayAgain }) {
+  function showGameHubWinModal({ title, subtitle, score, coins, accuracy, onPlayAgain, hasil }) {
+    const hasilLevel = hasil || { bintang: 3, pesan: '', berikut: null }; // tanpa level: 3 bintang
     sfx.celebrate();
     confetti.burst(90);
 
@@ -2329,7 +2295,7 @@
     if (accEl) accEl.textContent = accuracy;
 
     // Update player currency & records
-    currentUser.stars = (currentUser.stars || 0) + 3;
+    currentUser.stars = (currentUser.stars || 0) + hasilLevel.bintang;
     currentUser.coins = (currentUser.coins || 0) + coins;
     if (!currentUser.bestGameScore || score > currentUser.bestGameScore) {
       currentUser.bestGameScore = score;
@@ -2347,11 +2313,13 @@
       };
     }
 
+    tampilkanHasilLevel(winModal, hasilLevel);
     if (winModal) winModal.style.display = 'flex';
   }
 
   // ── 1. KOKI PIZZA PECAHAN ENGINE ──
-  const pizzaOrders = [
+  // Pesanan level Mudah. Level Sedang dan Sulit dibuat di level.js.
+  const PESANAN_MUDAH = [
     { num: 3, den: 4, avatar: '🦊', name: 'Pak Rubah', speech: 'Halo Koki Cilik! Aku ingin pizza keju dengan 3 dari 4 bagian diberi topping lezat!' },
     { num: 2, den: 3, avatar: '🐼', name: 'Mimi Panda', speech: 'Hai Koki! Tolong siapkan 2 per 3 loyang pizza hangat untukku ya!' },
     { num: 5, den: 8, avatar: '🐱', name: 'Kucing Muezza', speech: 'Meow! Perutku lapar, tolong buatkan pizza dengan topping pada 5 dari 8 potong!' },
@@ -2359,13 +2327,22 @@
     { num: 4, den: 6, avatar: '🦁', name: 'Singa Leo', speech: 'Aum! Aku singa perkasa yang ingin makan 4 per 6 bagian pizza lezat!' }
   ];
 
+  let pizzaOrders = PESANAN_MUDAH;
   let pizzaOrderIndex = 0;
+  let pizzaTepat = 0;       // pesanan yang langsung benar
+  let pizzaPernahSalah = false;
+  let pizzaTerkunci = false; // menunggu pesanan berikutnya
+  let pizzaSesi = 0;
   let pizzaScore = 0;
   let pizzaStreak = 0;
   let pizzaCoins = 0;
   let pizzaSelectedSlices = new Set();
 
   function initPizzaChefGame() {
+    const level = Level.kini('pizza');
+    pizzaOrders = level === 'mudah' ? PESANAN_MUDAH : Level.pesananPizza(level);
+    pizzaSesi++;
+    pizzaTepat = 0;
     pizzaOrderIndex = 0;
     pizzaScore = 0;
     pizzaStreak = 0;
@@ -2388,6 +2365,8 @@
   }
 
   function renderPizzaOrder() {
+    pizzaPernahSalah = false;
+    pizzaTerkunci = false;
     pizzaSelectedSlices.clear();
     updatePizzaMeter();
 
@@ -2396,18 +2375,23 @@
 
     const custAvatar = document.getElementById('pizzaCustomerAvatar');
     const custSpeech = document.getElementById('pizzaCustomerSpeech');
-    const targetNum = document.getElementById('pizzaTargetNum');
-    const targetDen = document.getElementById('pizzaTargetDen');
     const targetHint = document.getElementById('pizzaTargetHint');
     const feedbackBox = document.getElementById('pizzaFeedbackBox');
     const feedbackText = document.getElementById('pizzaFeedbackText');
     const feedbackIcon = document.getElementById('pizzaFeedbackIcon');
 
     if (custAvatar) custAvatar.textContent = order.avatar;
-    if (custSpeech) custSpeech.textContent = `"${order.speech}"`;
-    if (targetNum) targetNum.textContent = order.num;
-    if (targetDen) targetDen.textContent = order.den;
-    if (targetHint) targetHint.innerHTML = `Beri topping pada <b>${order.num}</b> dari <b>${order.den}</b> potong pizza!`;
+    if (custSpeech) custSpeech.innerHTML = `"${Latihan.alat.html(order.speech)}"`;
+    const { pec, html } = Latihan.alat;
+    document.getElementById('pizzaTarget').innerHTML = (order.bagian || [[order.num, order.den]]).map(pec).join(' + ');
+    if (targetHint) {
+      targetHint.innerHTML = order.petunjuk
+        ? html(order.petunjuk)
+        : `Beri topping pada <b>${order.num}</b> dari <b>${order.den}</b> potong pizza!`;
+    }
+    document.getElementById('pizzaQPrompt').innerHTML = order.tanya
+      ? `Tebak Pecahan: <b>${html(order.tanya)}</b>`
+      : 'Tebak Pecahan: <b>Berapa bagian pizza yang dipesan?</b>';
 
     if (feedbackBox) {
       feedbackBox.className = 'pizza-feedback-box';
@@ -2424,7 +2408,7 @@
     if (!choiceContainer) return;
     choiceContainer.innerHTML = '';
 
-    const pool = [
+    const pool = order.pilihan || [
       { num: order.num, den: order.den, correct: true },
       { num: Math.max(1, order.den - order.num), den: order.den, correct: false },
       { num: Math.min(order.den, order.num + 1), den: order.den, correct: false },
@@ -2445,7 +2429,7 @@
       { num: 1, den: 2 }, { num: 2, den: 3 }, { num: 3, den: 4 }, { num: 1, den: 4 }
     ];
     for (const fb of fallbacks) {
-      if (uniqueChoices.length >= 4) break;
+      if (order.pilihan || uniqueChoices.length >= 4) break;
       const key = `${fb.num}/${fb.den}`;
       if (!seen.has(key)) {
         seen.add(key);
@@ -2468,12 +2452,14 @@
       `;
 
       btn.addEventListener('click', () => {
+        if (pizzaTerkunci) return;
         if (choice.correct) {
-          btn.classList.add('selected-correct');
+          btn.classList.add('correct');
           choiceContainer.querySelectorAll('.btn-pizza-choice').forEach(b => b.disabled = true);
 
           pizzaSelectedSlices.clear();
           const svgContainer = document.getElementById('pizzaSvgContainer');
+          svgContainer.querySelectorAll('.active').forEach((el) => el.classList.remove('active'));
           for (let i = 0; i < order.num; i++) {
             pizzaSelectedSlices.add(i);
             if (svgContainer) {
@@ -2485,62 +2471,11 @@
           }
           updatePizzaMeter();
 
-          sfx.correct();
           confetti.burst(35);
-          pizzaStreak++;
-          const gainedScore = 20 + (pizzaStreak * 5);
-          pizzaScore += gainedScore;
-          pizzaCoins += 15;
-          updatePizzaHUD();
-
-          if (currentUser) {
-            currentUser.coins = (currentUser.coins || 50) + 15;
-            currentUser.stars = (currentUser.stars || 3) + 1;
-            try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser)); } catch (e) {}
-            updateHeaderProfile();
-            updateGameHubHeader();
-          }
-
-          const feedbackBox = document.getElementById('pizzaFeedbackBox');
-          const feedbackText = document.getElementById('pizzaFeedbackText');
-          const feedbackIcon = document.getElementById('pizzaFeedbackIcon');
-          if (feedbackBox) {
-            feedbackBox.className = 'pizza-feedback-box correct';
-            if (feedbackIcon) feedbackIcon.textContent = '🎉';
-            if (feedbackText) feedbackText.textContent = `Luar biasa! Tepat ${order.num}/${order.den} pizza untuk ${order.name}! (+${gainedScore} Skor, +15 Koin)`;
-          }
-
-          setTimeout(() => {
-            pizzaOrderIndex++;
-            if (pizzaOrderIndex >= pizzaOrders.length) {
-              showGameHubWinModal({
-                title: 'RESTORAN SUKSES BESAR! 🍕👨‍🍳',
-                subtitle: 'Semua pelanggan senang dan kenyang dengan pesanan pizza pecahan yang tepat!',
-                score: pizzaScore,
-                coins: pizzaCoins,
-                accuracy: `${pizzaOrders.length}/${pizzaOrders.length} Pesanan`,
-                onPlayAgain: initPizzaChefGame
-              });
-            } else {
-              renderPizzaOrder();
-              updatePizzaHUD();
-            }
-          }, 1200);
-
+          pizzaBenar(order);
         } else {
-          btn.classList.add('selected-wrong');
-          sfx.wrong();
-          pizzaStreak = 0;
-          updatePizzaHUD();
-
-          const feedbackBox = document.getElementById('pizzaFeedbackBox');
-          const feedbackText = document.getElementById('pizzaFeedbackText');
-          const feedbackIcon = document.getElementById('pizzaFeedbackIcon');
-          if (feedbackBox) {
-            feedbackBox.className = 'pizza-feedback-box wrong';
-            if (feedbackIcon) feedbackIcon.textContent = '🤔';
-            if (feedbackText) feedbackText.textContent = `Belum tepat! ${order.name} memesan ${order.num}/${order.den} pizza. Coba perhatikan jumlah bagiannya!`;
-          }
+          btn.classList.add('wrong');
+          pizzaSalah(order, `${choice.num}/${choice.den}`);
         }
       });
 
@@ -2613,6 +2548,7 @@
   }
 
   function togglePizzaSlice(idx) {
+    if (pizzaTerkunci) return;
     sfx.click();
     const container = document.getElementById('pizzaSvgContainer');
     if (!container) return;
@@ -2646,60 +2582,60 @@
     const order = pizzaOrders[pizzaOrderIndex];
     if (!order) return;
 
-    const feedbackBox = document.getElementById('pizzaFeedbackBox');
-    const feedbackText = document.getElementById('pizzaFeedbackText');
-    const feedbackIcon = document.getElementById('pizzaFeedbackIcon');
+    if (pizzaTerkunci) return;
+    if (pizzaSelectedSlices.size === order.num) pizzaBenar(order);
+    else pizzaSalah(order, `${pizzaSelectedSlices.size}/${order.den}`);
+  }
 
-    if (pizzaSelectedSlices.size === order.num) {
-      sfx.correct();
-      pizzaStreak++;
-      const gainedScore = 20 + (pizzaStreak * 5);
-      pizzaScore += gainedScore;
-      pizzaCoins += 15;
-      updatePizzaHUD();
+  function pizzaUmpan(jenis, ikon, teks) {
+    document.getElementById('pizzaFeedbackBox').className = `pizza-feedback-box ${jenis}`;
+    document.getElementById('pizzaFeedbackIcon').textContent = ikon;
+    document.getElementById('pizzaFeedbackText').innerHTML = Latihan.alat.html(teks);
+  }
 
-      if (feedbackBox) {
-        feedbackBox.className = 'pizza-feedback-box correct';
-        if (feedbackIcon) feedbackIcon.textContent = '🎉';
-        if (feedbackText) feedbackText.textContent = `Luar biasa! Tepat ${order.num}/${order.den} bagian! (+${gainedScore} Skor, +15 Koin)`;
+  function pizzaBenar(order) {
+    sfx.correct();
+    pizzaTerkunci = true;
+    if (!pizzaPernahSalah) pizzaTepat++;
+    pizzaStreak++;
+    const gainedScore = 20 + (pizzaStreak * 5);
+    pizzaScore += gainedScore;
+    pizzaCoins += 15;
+    updatePizzaHUD();
+    pizzaUmpan('correct', '🎉', `Luar biasa! Tepat ${order.num}/${order.den} pizza untuk ${order.name}! (+${gainedScore} Skor, +15 Koin)`);
+
+    currentUser.coins = (currentUser.coins || 0) + 15;
+    currentUser.stars = (currentUser.stars || 0) + 1;
+    updateHeaderProfile();
+    updateGameHubHeader();
+
+    const sesi = pizzaSesi;
+    setTimeout(() => {
+      if (sesi !== pizzaSesi) return;
+      pizzaOrderIndex++;
+      if (pizzaOrderIndex < pizzaOrders.length) {
+        renderPizzaOrder();
+        updatePizzaHUD();
+        return;
       }
+      showGameHubWinModal({
+        title: 'RESTORAN SUKSES BESAR! 🍕👨‍🍳',
+        subtitle: 'Semua pelanggan senang dan kenyang dengan pesanan pizza pecahan yang tepat!',
+        score: pizzaScore,
+        coins: pizzaCoins,
+        accuracy: `${pizzaTepat}/${pizzaOrders.length} Langsung Benar`,
+        onPlayAgain: initPizzaChefGame,
+        hasil: Level.selesai('pizza', pizzaTepat, pizzaOrders.length)
+      });
+    }, 1800);
+  }
 
-      if (currentUser) {
-        currentUser.coins = (currentUser.coins || 50) + 15;
-        currentUser.stars = (currentUser.stars || 3) + 1;
-        try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser)); } catch (e) {}
-        updateHeaderProfile();
-        updateGameHubHeader();
-      }
-
-      setTimeout(() => {
-        pizzaOrderIndex++;
-        if (pizzaOrderIndex >= pizzaOrders.length) {
-          showGameHubWinModal({
-            title: 'RESTORAN SUKSES BESAR! 🍕👨‍🍳',
-            subtitle: 'Semua pelanggan senang dan kenyang dengan pesanan pizza pecahan yang tepat!',
-            score: pizzaScore,
-            coins: pizzaCoins,
-            accuracy: `${pizzaOrders.length}/${pizzaOrders.length} Pesanan`,
-            onPlayAgain: initPizzaChefGame
-          });
-        } else {
-          renderPizzaOrder();
-          updatePizzaHUD();
-        }
-      }, 1200);
-
-    } else {
-      sfx.wrong();
-      pizzaStreak = 0;
-      updatePizzaHUD();
-
-      if (feedbackBox) {
-        feedbackBox.className = 'pizza-feedback-box wrong';
-        if (feedbackIcon) feedbackIcon.textContent = '🤔';
-        if (feedbackText) feedbackText.textContent = `Ups! Kamu memilih ${pizzaSelectedSlices.size}/${order.den}, sedangkan pesanan adalah ${order.num}/${order.den}. Coba sesuaikan ya!`;
-      }
-    }
+  function pizzaSalah(order, dijawab) {
+    sfx.wrong();
+    pizzaPernahSalah = true;
+    pizzaStreak = 0;
+    updatePizzaHUD();
+    pizzaUmpan('wrong', '🤔', `Belum tepat, kamu memilih ${dijawab}. ${order.bantuan || `${order.name} memesan ${order.num}/${order.den} pizza. Perhatikan jumlah bagiannya!`}`);
   }
 
   const btnPizzaServe = document.getElementById('btnPizzaServe');
@@ -2708,6 +2644,7 @@
   const btnPizzaClearSlices = document.getElementById('btnPizzaClearSlices');
   if (btnPizzaClearSlices) {
     btnPizzaClearSlices.addEventListener('click', () => {
+      if (pizzaTerkunci) return;
       sfx.click();
       pizzaSelectedSlices.clear();
       const container = document.getElementById('pizzaSvgContainer');
@@ -2903,45 +2840,14 @@
   if (btnBalonReset) btnBalonReset.addEventListener('click', () => { sfx.click(); initBalloonGame(); });
 
   // ── 3. TIMBANGAN PECAHAN ENGINE ──
-  const scaleQuestions = [
-    {
-      left: { num: 1, den: 2 },
-      right: { num: 3, den: 4 },
-      ans: 'lesser',
-      explanation: 'Disamakan penyebutnya: 1/2 senilai dengan 2/4. Karena 2/4 lebih kecil dari 3/4, maka 1/2 < 3/4. Timbangan miring ke kanan!'
-    },
-    {
-      left: { num: 2, den: 4 },
-      right: { num: 1, den: 2 },
-      ans: 'equal',
-      explanation: 'Pecahan senilai! 2/4 disederhanakan dengan membagi 2 menjadi 1/2. Kedua sisi sama berat, timbangan seimbang (=)!'
-    },
-    {
-      left: { num: 3, den: 5 },
-      right: { num: 2, den: 5 },
-      ans: 'greater',
-      explanation: 'Penyebutnya sama (5). Bandingkan pembilangnya: 3 lebih besar dari 2. Maka 3/5 > 2/5. Timbangan miring ke kiri!'
-    },
-    {
-      left: { num: 4, den: 6 },
-      right: { num: 2, den: 3 },
-      ans: 'equal',
-      explanation: 'Pecahan senilai! 4/6 jika pembilang & penyebut dibagi 2 menghasilkan 2/3. Kedua sisi seimbang (=)!'
-    },
-    {
-      left: { num: 5, den: 6 },
-      right: { num: 3, den: 6 },
-      ans: 'greater',
-      explanation: 'Penyebut sama (6). Pembilang 5 lebih besar dari 3, maka 5/6 > 3/6. Timbangan miring ke kiri!'
-    }
-  ];
-
+  let scaleQuestions = []; // lima ronde, dibuat level.js
   let scaleRoundIndex = 0;
   let scaleScore = 0;
   let scaleCorrect = 0;
   let scaleAnswered = false;
 
   function initScaleGame() {
+    scaleQuestions = Level.rondeTimbangan(Level.kini('timbangan'));
     scaleRoundIndex = 0;
     scaleScore = 0;
     scaleCorrect = 0;
@@ -3079,7 +2985,7 @@
       expCard.classList.remove('hidden');
       if (expIcon) expIcon.textContent = choice === q.ans ? '🎉' : '💡';
       if (expTitle) expTitle.textContent = choice === q.ans ? 'Jawabanmu Tepat Sekali! (+20 Skor)' : 'Hampir Benar, Pelajari Penjelasannya:';
-      if (expText) expText.textContent = q.explanation;
+      if (expText) expText.innerHTML = Latihan.alat.html(q.explanation);
     }
   }
 
@@ -3102,7 +3008,8 @@
           score: scaleScore,
           coins: scaleCorrect * 10,
           accuracy: `${scaleCorrect}/${scaleQuestions.length} Benar`,
-          onPlayAgain: initScaleGame
+          onPlayAgain: initScaleGame,
+          hasil: Level.selesai('timbangan', scaleCorrect, scaleQuestions.length)
         });
       } else {
         updateScaleHUD();
@@ -3112,82 +3019,227 @@
   }
 
   const btnTimbanganReset = document.getElementById('btnTimbanganReset');
-  if (btnTimbanganReset) btnTimbanganReset.addEventListener('click', () => { sfx.click(); initScaleGame(); });
+  if (btnTimbanganReset) btnTimbanganReset.addEventListener('click', () => { sfx.click(); bukaModeTimbangan(modeTimbangan); });
 
 
   // -------------------------------------------------------------
-  // 9. KUIS ENGINE (10 SOAL + TIMER + PEMBAHASAN)
+  // 9. KUIS ENGINE (13 SOAL + TIMER + PEMBAHASAN)
   // -------------------------------------------------------------
+  // tujuan: lihat PecahanData.TUJUAN di nilai.js.
+  // Kalau isi sebuah soal diganti, beri soalId baru (mis. 'S11') supaya analisis tidak tercampur jawaban lama.
+  // pesan: umpan balik untuk pilihan yang salah, { nomorPilihan: 'teks' } atau { nomorPilihan: { teks, gambar } }.
+  // Hindari tanda < > & " di pilihan jawaban: tanda itu dibuang saat nilai disimpan.
   const quizQuestionsBank = [
     {
+      soalId: 'S1',
+      tujuan: 'TP1',
       category: 'Konsep Dasar Pecahan',
       question: 'Pada bentuk pecahan 3/7, bilangan 3 disebut sebagai apa?',
       options: ['Penyebut', 'Pembilang', 'Bilangan Bulat', 'Sisa Bagi'],
       correct: 1,
+      pesan: { 0: 'Terbalik! Penyebut ada di bawah garis. Angka 3 ada di atas.' },
       explanation: 'Pada bentuk pecahan a/b, angka di bagian atas (a) adalah PEMBILANG, sedangkan angka di bagian bawah (b) adalah PENYEBUT.'
     },
     {
+      soalId: 'S2',
+      tujuan: 'TP1',
       category: 'Konsep Pecahan Sehari-hari',
       question: 'Sebuah semangka dibelah menjadi 8 potong sama besar. Budi memakan 3 potong. Berapa bagian semangka yang dimakan Budi?',
       options: ['3/8', '5/8', '8/3', '3/5'],
       correct: 0,
+      pesan: {
+        1: '5/8 itu sisa semangkanya. Yang dimakan Budi ada 3 potong.',
+        2: 'Terbalik! Jumlah semua potongan (8) ditulis di bawah.',
+        3: 'Penyebut adalah SEMUA potongan, yaitu 8. Bukan hanya sisanya.'
+      },
       explanation: 'Bagian yang dimakan adalah 3 dari total 8 potong semangka, sehingga bernilai 3/8.'
     },
     {
+      soalId: 'S3',
+      tujuan: 'TP2',
       category: 'Pecahan Senilai',
       question: 'Manakah di bawah ini pecahan yang senilai dengan 1/2?',
       options: ['2/3', '3/6', '2/5', '3/8'],
       correct: 1,
+      pesan: {
+        0: { teks: 'Kamu menambah 1 di atas dan di bawah. Pecahan senilai didapat dengan mengalikan, bukan menambah.', gambar: { jenis: 'balok', isi: [[1, 2], [2, 3]] } },
+        2: 'Pembilangnya sudah dikali 2, tapi penyebutnya belum. 2 × 2 = 4, bukan 5.',
+        3: 'Pembilangnya sudah dikali 3, jadi penyebutnya juga dikali 3. 2 × 3 = 6, bukan 8.'
+      },
       explanation: '1/2 senilai dengan 3/6 karena jika pembilang dan penyebut 1/2 dikalikan dengan 3, diperoleh (1×3)/(2×3) = 3/6.'
     },
     {
+      soalId: 'S4',
+      tujuan: 'TP2',
       category: 'Pecahan Senilai',
       question: 'Bentuk paling sederhana dari pecahan 6/12 adalah...',
       options: ['2/4', '3/6', '1/2', '1/3'],
       correct: 2,
+      pesan: {
+        0: 'Pecahan ini memang senilai, tapi masih bisa dibagi 2 lagi.',
+        1: 'Pecahan ini memang senilai, tapi masih bisa dibagi 3 lagi.',
+        3: 'Hitung lagi penyebutnya: 12 ÷ 6 = 2, bukan 3.'
+      },
       explanation: 'Pecahan 6/12 disederhanakan dengan membagi pembilang dan penyebut dengan FPB-nya yaitu 6: (6÷6)/(12÷6) = 1/2.'
     },
     {
+      soalId: 'S5',
+      tujuan: 'TP4',
       category: 'Penjumlahan Pecahan',
       question: 'Berapakah hasil dari 2/7 + 3/7 ?',
       options: ['5/14', '5/7', '6/7', '1/7'],
       correct: 1,
+      pesan: {
+        0: 'Kamu menjumlahkan penyebutnya. Penyebutnya sudah sama, jadi tetap 7, ya!',
+        2: 'Kamu mengalikan pembilangnya. Ini penjumlahan: 2 + 3.',
+        3: 'Kamu mengurangkan pembilangnya. Ini penjumlahan: 2 + 3.'
+      },
       explanation: 'Karena penyebutnya sudah sama (7), kita cukup menjumlahkan pembilangnya: (2 + 3)/7 = 5/7.'
     },
     {
+      soalId: 'S6',
+      tujuan: 'TP4',
       category: 'Pengurangan Pecahan',
       question: 'Berapakah hasil dari 7/9 - 4/9 ?',
       options: ['3/9 (disederhanakan jadi 1/3)', '3/0', '11/9', '3/18'],
       correct: 0,
+      pesan: {
+        1: 'Kamu mengurangkan penyebutnya. Penyebutnya sudah sama, jadi tetap 9, ya!',
+        2: 'Kamu menjumlahkan pembilangnya. Ini pengurangan: 7 - 4.',
+        3: 'Kamu menjumlahkan penyebutnya. Penyebutnya sudah sama, jadi tetap 9, ya!'
+      },
       explanation: 'Penyebutnya sama (9), kurangkan pembilang: (7 - 4)/9 = 3/9. Jika disederhanakan menjadi 1/3.'
     },
     {
+      soalId: 'S7',
+      tujuan: 'TP1',
       category: 'Jenis Pecahan',
       question: 'Pecahan 1 2/5 (satu dua per lima) termasuk ke dalam jenis pecahan...',
       options: ['Pecahan Desimal', 'Pecahan Biasa Murni', 'Pecahan Campuran', 'Pecahan Persen'],
       correct: 2,
+      pesan: { 1: 'Pecahan biasa tidak punya bilangan bulat di depannya. Di sini ada angka 1 di depan.' },
       explanation: 'Pecahan yang terdiri dari bilangan bulat (1) dan pecahan biasa (2/5) disebut sebagai PECAHAN CAMPURAN.'
     },
     {
+      soalId: 'S8',
+      tujuan: 'TP2',
       category: 'Konversi Pecahan',
       question: 'Bentuk desimal dari pecahan 3/4 adalah...',
       options: ['0,25', '0,5', '0,75', '0,34'],
       correct: 2,
+      pesan: {
+        0: '0,25 itu sama dengan 1/4, bukan 3/4.',
+        1: '0,5 itu sama dengan 1/2, bukan 3/4.',
+        3: 'Angka 3 dan 4 tidak bisa langsung ditulis di belakang koma. Ubah dulu menjadi per 100.'
+      },
       explanation: '3/4 = (3 × 25)/(4 × 25) = 75/100 = 0,75.'
     },
     {
+      soalId: 'S9',
+      tujuan: 'TP2',
       category: 'Persen',
       question: 'Bentuk pecahan biasa yang paling sederhana dari 50% adalah...',
       options: ['5/10', '1/2', '1/4', '50/100'],
       correct: 1,
+      pesan: {
+        0: 'Pecahan ini memang senilai, tapi masih bisa dibagi 5 lagi.',
+        2: '1/4 itu sama dengan 25%, bukan 50%.',
+        3: 'Pecahan ini memang senilai, tapi masih bisa dibagi 50 lagi.'
+      },
       explanation: '50% artinya 50/100. Bentuk paling sederhananya adalah membagi dengan 50, yaitu 1/2.'
     },
     {
+      soalId: 'S10',
+      tujuan: 'TP4',
       category: 'Operasi Penjumlahan Pecahan Berbeda Penyebut',
       question: 'Berapakah hasil dari 1/2 + 1/4 ?',
       options: ['2/6', '3/4', '1/8', '2/4'],
       correct: 1,
+      pesan: {
+        0: 'Kamu menjumlahkan penyebutnya. Samakan dulu penyebutnya jadi 4, ya!',
+        2: 'Kamu mengalikan penyebutnya. Samakan dulu penyebutnya jadi 4, lalu jumlahkan pembilangnya.',
+        3: 'Penyebutnya sudah 4, tapi pembilangnya belum ikut diubah. 1/2 = 2/4.'
+      },
       explanation: 'Samakan penyebut dengan KPK (4): 1/2 = 2/4. Kemudian 2/4 + 1/4 = 3/4.'
+    },
+    // Soal dua tingkat: dinilai benar hanya jika jawaban dan alasan sama-sama benar.
+    {
+      soalId: 'S11',
+      tujuan: 'TP3',
+      category: 'Membandingkan Pecahan',
+      question: 'Manakah yang lebih besar, 1/8 atau 1/3?',
+      options: ['1/8', 'Sama besar', '1/3', 'Tidak bisa dibandingkan'],
+      correct: 2,
+      alasan: {
+        options: [
+          'Angka 8 lebih besar daripada angka 3',
+          'Penyebut lebih kecil berarti potongannya lebih besar',
+          'Pembilangnya sama-sama 1'
+        ],
+        correct: 1,
+        pesan: {
+          0: { teks: 'Penyebut lebih besar berarti potongannya lebih kecil. Coba lihat pizzanya!', gambar: { jenis: 'pizza', isi: [[1, 8], [1, 3]] } },
+          2: { teks: 'Pembilangnya memang sama, tapi ukuran potongannya berbeda. Coba lihat pizzanya!', gambar: { jenis: 'pizza', isi: [[1, 8], [1, 3]] } }
+        }
+      },
+      pesan: {
+        0: { teks: 'Penyebut lebih besar berarti potongannya lebih kecil. Coba lihat pizzanya!', gambar: { jenis: 'pizza', isi: [[1, 8], [1, 3]] } },
+        1: { teks: 'Pembilangnya memang sama, tapi ukuran potongannya berbeda. Coba lihat pizzanya!', gambar: { jenis: 'pizza', isi: [[1, 8], [1, 3]] } },
+        3: { teks: 'Bisa, kok! Bandingkan ukuran satu potongnya. Coba lihat pizzanya!', gambar: { jenis: 'pizza', isi: [[1, 8], [1, 3]] } }
+      },
+      explanation: 'Pizza yang dibagi 3 potongannya lebih besar daripada pizza yang dibagi 8. Jadi 1/3 lebih besar dari 1/8.'
+    },
+    {
+      soalId: 'S12',
+      tujuan: 'TP4',
+      category: 'Penjumlahan Pecahan Berbeda Penyebut',
+      question: 'Berapakah hasil dari 1/2 + 1/3 ?',
+      options: ['5/6', '2/5', '2/6', '1/6'],
+      correct: 0,
+      alasan: {
+        options: [
+          'Pembilang ditambah pembilang, penyebut ditambah penyebut',
+          'Penyebutnya jadi 6, pembilangnya tetap 1 dan 1',
+          'Disamakan menjadi 3/6 dan 2/6, lalu pembilangnya dijumlahkan'
+        ],
+        correct: 2,
+        pesan: {
+          0: 'Penyebut tidak ikut dijumlahkan. Samakan dulu penyebutnya jadi 6, ya!',
+          1: 'Kalau penyebutnya berubah, pembilangnya juga berubah. 1/2 = 3/6 dan 1/3 = 2/6.'
+        }
+      },
+      pesan: {
+        1: 'Kamu menjumlahkan penyebutnya. Samakan dulu penyebutnya jadi 6, ya!',
+        2: 'Penyebutnya sudah 6, tapi pembilangnya belum ikut diubah. 1/2 = 3/6 dan 1/3 = 2/6.',
+        3: 'Kamu mengalikan kedua pecahan. Ini penjumlahan: 3/6 + 2/6.'
+      },
+      explanation: 'Samakan penyebut dengan KPK (6): 1/2 = 3/6 dan 1/3 = 2/6. Lalu 3/6 + 2/6 = 5/6.'
+    },
+    {
+      soalId: 'S13',
+      tujuan: 'TP3',
+      category: 'Mengurutkan Pecahan',
+      question: 'Urutan pecahan dari yang terkecil adalah...',
+      options: ['3/4, 2/3, 1/2', '1/2, 2/3, 3/4', '2/3, 1/2, 3/4', '1/2, 3/4, 2/3'],
+      correct: 1,
+      alasan: {
+        options: [
+          'Disamakan menjadi 6/12, 8/12, dan 9/12',
+          'Penyebut lebih besar selalu berarti pecahannya lebih besar',
+          'Penyebut lebih kecil selalu berarti pecahannya lebih besar'
+        ],
+        correct: 0,
+        pesan: {
+          1: { teks: 'Tidak selalu. Contohnya 1/4 lebih kecil dari 1/2. Samakan dulu penyebutnya jadi 12.', gambar: { jenis: 'pizza', isi: [[1, 4], [1, 2]] } },
+          2: { teks: 'Itu hanya berlaku kalau pembilangnya sama. Di sini pembilangnya 1, 2, dan 3. Samakan dulu penyebutnya jadi 12.', gambar: { jenis: 'pizza', isi: [[1, 2], [3, 4]] } }
+        }
+      },
+      pesan: {
+        0: 'Kamu mengurutkan dari yang terbesar. Mulai dari yang terkecil, ya!',
+        2: { teks: 'Coba bandingkan 2/3 dan 1/2. Samakan penyebutnya jadi 6: 4/6 dan 3/6.', gambar: { jenis: 'pizza', isi: [[2, 3], [1, 2]] } },
+        3: { teks: 'Coba bandingkan 3/4 dan 2/3. Samakan penyebutnya jadi 12: 9/12 dan 8/12.', gambar: { jenis: 'pizza', isi: [[3, 4], [2, 3]] } }
+      },
+      explanation: 'Samakan penyebutnya jadi 12: 1/2 = 6/12, 2/3 = 8/12, 3/4 = 9/12. Jadi urutannya 1/2, 2/3, 3/4.'
     }
   ];
 
@@ -3196,7 +3248,10 @@
   let correctAnswersCount = 0;
   let wrongAnswersCount = 0;
   let quizTimerInterval = null;
-  let quizSecondsLeft = 30;
+  let quizSecondsLeft = 0;
+  let quizTimeLimit = 60;     // detik per soal, 0 = tanpa batas (diatur guru)
+  let quizAnswers = [];       // rincian jawaban per soal
+  let questionStartedAt = 0;
   let isAnswerSubmitted = false;
 
   const quizIntroCard = document.getElementById('quizIntroCard');
@@ -3216,6 +3271,9 @@
   const expHeader = document.getElementById('expHeader');
   const expText = document.getElementById('expText');
   const btnNextQuestion = document.getElementById('btnNextQuestion');
+  const alasanBox = document.getElementById('alasanBox');
+  const alasanGrid = document.getElementById('alasanGrid');
+  const pesanKhusus = document.getElementById('pesanKhusus');
 
   function resetQuizToHome() {
     if (quizTimerInterval) clearInterval(quizTimerInterval);
@@ -3224,8 +3282,28 @@
     quizResultCard.classList.add('hidden');
   }
 
-  btnStartQuiz.addEventListener('click', () => {
+  function tampilkanWaktuKuis() {
+    const { waktu } = Data.bacaPengaturan();
+    document.querySelectorAll('.teks-waktu-kuis').forEach((el) => {
+      el.textContent = waktu ? `${waktu} detik per soal` : 'tanpa batas waktu';
+    });
+  }
+  document.querySelectorAll('.teks-jumlah-soal').forEach((el) => { el.textContent = quizQuestionsBank.length; });
+  window.addEventListener('pecahan:pengaturan', tampilkanWaktuKuis);
+  tampilkanWaktuKuis();
+
+  btnStartQuiz.addEventListener('click', async () => {
     sfx.click();
+    const sudah = currentUser.role === 'siswa' ? Data.percobaanAbsen(currentUser.absen).length : 0;
+    if (sudah > 0) {
+      const lanjut = await tanyaDialog({
+        judul: 'Kamu sudah mengerjakan kuis. Mau mencoba lagi?',
+        teks: `Ini akan dicatat sebagai percobaan ke-${sudah + 1}. Nilai pertamamu tetap tersimpan.`,
+        ya: 'Ya, coba lagi',
+        tidak: 'Tidak dulu'
+      });
+      if (!lanjut) return;
+    }
     startQuiz();
   });
 
@@ -3234,6 +3312,8 @@
     quizScore = 0;
     correctAnswersCount = 0;
     wrongAnswersCount = 0;
+    quizAnswers = [];
+    quizTimeLimit = Data.bacaPengaturan().waktu;
 
     quizIntroCard.classList.add('hidden');
     quizPlayCard.classList.remove('hidden');
@@ -3253,6 +3333,7 @@
 
     isAnswerSubmitted = false;
     explanationBox.classList.add('hidden');
+    alasanBox.classList.add('hidden');
     currentQuestionNumEl.textContent = index + 1;
 
     const progressPct = ((index + 1) / quizQuestionsBank.length) * 100;
@@ -3262,85 +3343,115 @@
     questionCategoryEl.textContent = qData.category;
     questionTextEl.textContent = qData.question;
 
-    // Reset Options
-    answerOptionsGrid.innerHTML = '';
-    const letters = ['A', 'B', 'C', 'D'];
-
-    qData.options.forEach((optText, optIdx) => {
-      const optBtn = document.createElement('button');
-      optBtn.type = 'button';
-      optBtn.className = 'btn-option';
-      optBtn.innerHTML = `<span class="opt-letter">${letters[optIdx]}</span> <span>${optText}</span>`;
-
-      optBtn.addEventListener('click', () => {
-        if (isAnswerSubmitted) return;
-        submitQuizAnswer(optIdx, qData);
-      });
-
-      answerOptionsGrid.appendChild(optBtn);
+    isiPilihan(answerOptionsGrid, qData.options, (optIdx) => {
+      if (qData.alasan) tanyaAlasan(optIdx, qData);
+      else submitQuizAnswer(optIdx, qData);
     });
 
-    // Reset Question Timer
+    questionStartedAt = Date.now();
+    mulaiTimer(() => submitQuizAnswer(-1, qData));
+  }
+
+  function isiPilihan(grid, pilihan, saatPilih) {
+    grid.innerHTML = '';
+    pilihan.forEach((teks, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-option';
+      btn.innerHTML = `<span class="opt-letter">${'ABCD'[idx]}</span> <span>${teks}</span>`;
+      btn.addEventListener('click', () => {
+        if (!isAnswerSubmitted) saatPilih(idx);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  // Soal dua tingkat: jawaban dikunci, lalu siswa memilih alasannya dengan waktu yang baru.
+  function tanyaAlasan(chosenIdx, qData) {
+    sfx.pop();
+    answerOptionsGrid.querySelectorAll('.btn-option').forEach((btn, idx) => {
+      btn.disabled = true;
+      btn.classList.toggle('dipilih', idx === chosenIdx);
+    });
+    isiPilihan(alasanGrid, qData.alasan.options, (alasanIdx) => submitQuizAnswer(chosenIdx, qData, alasanIdx));
+    alasanBox.classList.remove('hidden');
+    alasanBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    mulaiTimer(() => submitQuizAnswer(chosenIdx, qData));
+  }
+
+  function mulaiTimer(saatHabis) {
     if (quizTimerInterval) clearInterval(quizTimerInterval);
-    quizSecondsLeft = 30;
-    quizTimeRemainingEl.textContent = quizSecondsLeft;
+    quizSecondsLeft = quizTimeLimit;
+    quizTimeRemainingEl.textContent = quizTimeLimit || 'Santai saja';
+    document.getElementById('quizTimeUnit').textContent = quizTimeLimit ? 's' : '';
     quizTimeRemainingEl.parentElement.style.background = '#fee2e2';
     quizTimeRemainingEl.parentElement.style.color = '#dc2626';
 
+    if (!quizTimeLimit) return;
     quizTimerInterval = setInterval(() => {
       quizSecondsLeft--;
       quizTimeRemainingEl.textContent = quizSecondsLeft;
 
       if (quizSecondsLeft <= 0) {
         clearInterval(quizTimerInterval);
-        if (!isAnswerSubmitted) {
-          // Time's up - count as wrong
-          submitQuizAnswer(-1, qData);
-        }
+        if (!isAnswerSubmitted) saatHabis();
       }
     }, 1000);
   }
 
-  function submitQuizAnswer(chosenIdx, qData) {
+  function tandaiPilihan(grid, dipilih, kunci) {
+    grid.querySelectorAll('.btn-option').forEach((btn, idx) => {
+      btn.disabled = true;
+      btn.classList.remove('dipilih');
+      if (idx === kunci) btn.classList.add('correct');
+      else if (idx === dipilih) btn.classList.add('wrong');
+    });
+  }
+
+  // -1 berarti waktu habis sebelum memilih.
+  function submitQuizAnswer(chosenIdx, qData, alasanIdx = -1) {
     isAnswerSubmitted = true;
     if (quizTimerInterval) clearInterval(quizTimerInterval);
 
-    const optionButtons = answerOptionsGrid.querySelectorAll('.btn-option');
-    optionButtons.forEach((btn) => (btn.disabled = true));
+    const { alasan } = qData;
+    const jawabanBenar = chosenIdx === qData.correct;
+    const isCorrect = jawabanBenar && (!alasan || alasanIdx === alasan.correct);
+    quizAnswers.push({
+      soalId: qData.soalId,
+      tujuan: qData.tujuan,
+      jawabanSiswa: chosenIdx >= 0 ? qData.options[chosenIdx] : '',
+      kunci: qData.options[qData.correct],
+      benar: isCorrect,
+      detik: Math.round((Date.now() - questionStartedAt) / 1000),
+      ...(alasan ? { alasanSiswa: alasan.options[alasanIdx] || '', kunciAlasan: alasan.options[alasan.correct] } : {})
+    });
 
-    const isCorrect = chosenIdx === qData.correct;
+    tandaiPilihan(answerOptionsGrid, chosenIdx, qData.correct);
+    if (alasan) tandaiPilihan(alasanGrid, alasanIdx, alasan.correct);
 
     if (isCorrect) {
       sfx.correct();
       confetti.burst(30);
-      quizScore += 10;
       correctAnswersCount++;
+      quizScore = Math.round((correctAnswersCount / quizQuestionsBank.length) * 100);
       quizLiveScoreEl.textContent = quizScore;
 
-      if (optionButtons[chosenIdx]) {
-        optionButtons[chosenIdx].classList.add('correct');
-      }
-
       expHeader.className = 'exp-header correct';
-      expHeader.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Hebat! Jawabanmu Benar (+10 Poin)</span>';
+      expHeader.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>Hebat! ${alasan ? 'Jawaban dan alasanmu benar' : 'Jawabanmu Benar'}</span>`;
     } else {
       sfx.wrong();
       wrongAnswersCount++;
 
-      if (chosenIdx >= 0 && optionButtons[chosenIdx]) {
-        optionButtons[chosenIdx].classList.add('wrong');
-      }
-
-      // Highlight correct answer
-      if (optionButtons[qData.correct]) {
-        optionButtons[qData.correct].classList.add('correct');
-      }
-
       expHeader.className = 'exp-header wrong';
-      const reason = chosenIdx === -1 ? 'Waktu habis!' : 'Jawabanmu belum tepat.';
+      let reason = 'Jawabanmu belum tepat.';
+      if (chosenIdx === -1 || (alasan && alasanIdx === -1)) reason = 'Waktu habis!';
+      else if (jawabanBenar) reason = 'Jawabanmu benar, tapi alasannya belum tepat.';
+      else if (alasan && alasanIdx === alasan.correct) reason = 'Alasanmu tepat, tapi jawabannya belum.';
       expHeader.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <span>${reason}</span>`;
     }
 
+    const pesan = jawabanBenar ? alasan && alasan.pesan[alasanIdx] : qData.pesan[chosenIdx];
+    pesanKhusus.innerHTML = pesan ? Latihan.kotakPesan(pesan.teks || pesan, pesan.gambar) : '';
     expText.textContent = qData.explanation;
     explanationBox.classList.remove('hidden');
 
@@ -3407,21 +3518,23 @@
     }
     updateHeaderProfile();
 
-    // Save record to storage
-    const now = new Date();
-    const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-    const newRecord = {
-      id: Date.now().toString(),
-      absen: currentUser.absen,
-      nama: currentUser.nama,
-      score: quizScore,
-      correct: correctAnswersCount,
-      total: quizQuestionsBank.length,
-      time: formattedDate,
-      role: currentUser.role
-    };
-    saveQuizRecord(newRecord);
+    // Simpan percobaan (guru yang mencoba kuis tidak dicatat)
+    if (currentUser.role === 'siswa') {
+      Data.tambahNilai({
+        // Akhiran acak: nilai dari banyak HP digabung di panel guru, jadi id harus unik.
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        absen: currentUser.absen,
+        nama: currentUser.nama,
+        tanggal: Data.sekarang(),
+        nilai: quizScore,
+        correct: correctAnswersCount,
+        total: quizQuestionsBank.length,
+        durasiTotal: quizAnswers.reduce((n, j) => n + j.detik, 0),
+        jawaban: quizAnswers
+      });
+      window.PecahanSync.kirimAntrean();
+    }
+    Latihan.tampilkanBanner();
 
     sfx.celebrate();
     confetti.burst(80);
@@ -3449,6 +3562,7 @@
       hasilViewAdmin.classList.remove('hidden');
       hasilSubtitle.textContent = 'Rekap Nilai Siswa Kelas & Data Evaluasi Pembelajaran';
       renderAdminDashboard();
+      refreshRemoteRecords(false);
     } else {
       hasilViewAdmin.classList.add('hidden');
       hasilViewSiswa.classList.remove('hidden');
@@ -3462,13 +3576,11 @@
     document.getElementById('achieveUserName').textContent = currentUser.nama;
     document.getElementById('achieveUserAbsen').textContent = currentUser.absen;
 
-    const records = getQuizRecords().filter(
-      (r) => r.nama.toLowerCase() === currentUser.nama.toLowerCase()
-    );
+    const records = Data.percobaanAbsen(currentUser.absen).reverse();
 
     let maxScore = '-';
     if (records.length > 0) {
-      maxScore = Math.max(...records.map((r) => r.score));
+      maxScore = Math.max(...records.map((r) => r.nilai));
       currentUser.bestQuizScore = maxScore;
     }
 
@@ -3500,17 +3612,17 @@
       const tr = document.createElement('tr');
       let badgeClass = 'need-practice';
       let predikat = 'Perlu Bimbingan';
-      if (rec.score >= 85) {
+      if (rec.nilai >= 85) {
         badgeClass = 'perfect';
         predikat = 'Sangat Memuaskan';
-      } else if (rec.score >= 70) {
+      } else if (rec.nilai >= Data.KKM) {
         badgeClass = 'good';
         predikat = 'Baik';
       }
 
       tr.innerHTML = `
-        <td>${rec.time}</td>
-        <td><strong>${rec.score}</strong> / 100</td>
+        <td>${rec.tanggal}<br><small>Percobaan ke-${rec.percobaanKe}</small></td>
+        <td><strong>${rec.nilai}</strong> / 100</td>
         <td>${rec.correct} dari ${rec.total} Soal</td>
         <td><span class="status-badge ${badgeClass}">${predikat}</span></td>
       `;
@@ -3518,8 +3630,7 @@
     });
 
     // ── RENDER CATATAN KHUSUS DARI GURU (PAK ADNAN) ──
-    const studentNotes = getStudentNotes();
-    const myNote = studentNotes[currentUser.nama.trim().toLowerCase()];
+    const myNote = Data.bacaCatatan()[currentUser.absen];
     const noteMsgEl = document.getElementById('studentNoteMessage');
     const noteDateEl = document.getElementById('studentNoteDateText');
     const noteStatusPill = document.getElementById('studentNoteStatusPill');
@@ -3581,21 +3692,57 @@
   const adminNoteModalAlert    = document.getElementById('adminNoteModalAlert');
   const adminNoteModalAlertText = document.getElementById('adminNoteModalAlertText');
 
+  // Ambil nilai kiriman HP siswa, lalu segarkan tabel (hanya jika config.js sudah diisi)
+  const btnAmbilNilai = document.getElementById('btnAmbilNilai');
+
+  async function refreshRemoteRecords(isManual) {
+    if (!window.PecahanSync.aktif) return;
+    if (btnAmbilNilai) btnAmbilNilai.disabled = true;
+    const hasil = await window.PecahanSync.ambilNilai(isManual);
+    if (btnAmbilNilai) btnAmbilNilai.disabled = false;
+    if (hasil.ok) renderAdminDashboard();
+    if (isManual && hasil.pesan) alert(hasil.pesan);
+  }
+
+  if (btnAmbilNilai && window.PecahanSync.aktif) {
+    btnAmbilNilai.classList.remove('hidden');
+    btnAmbilNilai.addEventListener('click', () => {
+      sfx.click();
+      refreshRemoteRecords(true);
+    });
+  }
+
+  function statusNilai(nilai) {
+    if (nilai >= 85) return { kelas: 'perfect', teks: 'Tuntas (Sangat Baik)' };
+    if (nilai >= Data.KKM) return { kelas: 'good', teks: 'Tuntas' };
+    return { kelas: 'need-practice', teks: 'Perlu Remedial' };
+  }
+
+  const absenTerbuka = new Set(); // siswa yang percobaan lainnya sedang dibuka
+
+  function selPercobaan(rec) {
+    const status = statusNilai(rec.nilai);
+    return `
+        <td><strong>${rec.nilai}</strong></td>
+        <td>${rec.correct} benar, ${rec.total - rec.correct} salah</td>
+        <td>${rec.tanggal}<br><small>Durasi: ${Data.teksDurasi(rec.durasiTotal)}</small></td>
+        <td><span class="status-badge ${status.kelas}">${status.teks}</span></td>`;
+  }
+
   function renderAdminDashboard() {
-    const allRecords = getQuizRecords();
-    const studentNotes = getStudentNotes();
+    renderAnalisis();
+    const studentNotes = Data.bacaCatatan();
     const query = adminSearchInput ? adminSearchInput.value.trim().toLowerCase() : '';
     const filter = adminScoreFilter ? adminScoreFilter.value : 'all';
 
-    let filtered = allRecords.filter((rec) => {
-      const matchesSearch =
-        rec.nama.toLowerCase().includes(query) ||
-        String(rec.absen).toLowerCase().includes(query);
+    const filtered = Data.perSiswa().filter((s) => {
+      const nilai = s.utama.nilai;
+      const matchesSearch = s.nama.toLowerCase().includes(query) || String(s.absen).includes(query);
 
       let matchesFilter = true;
-      if (filter === 'high') matchesFilter = rec.score >= 80;
-      else if (filter === 'medium') matchesFilter = rec.score >= 60 && rec.score < 80;
-      else if (filter === 'low') matchesFilter = rec.score < 60;
+      if (filter === 'high') matchesFilter = nilai >= 80;
+      else if (filter === 'medium') matchesFilter = nilai >= 60 && nilai < 80;
+      else if (filter === 'low') matchesFilter = nilai < 60;
 
       return matchesSearch && matchesFilter;
     });
@@ -3603,113 +3750,223 @@
     if (adminRowCount) adminRowCount.textContent = filtered.length;
     if (!adminDataTableBody) return;
 
-    adminDataTableBody.innerHTML = '';
     if (filtered.length === 0) {
       adminDataTableBody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: #94a3b8; padding: 24px;">Tidak ada data pengerjaan siswa yang sesuai dengan filter.</td></tr>`;
       return;
     }
 
-    filtered.forEach((rec, idx) => {
-      const tr = document.createElement('tr');
-      let badgeClass = 'need-practice';
-      let statusText = 'Perlu Remedial';
-      if (rec.score >= 85) {
-        badgeClass = 'perfect';
-        statusText = 'Tuntas (Sangat Baik)';
-      } else if (rec.score >= 70) {
-        badgeClass = 'good';
-        statusText = 'Tuntas';
-      }
-
-      const wrongCount = rec.total - rec.correct;
-      const note = studentNotes[rec.nama.trim().toLowerCase()];
+    adminDataTableBody.innerHTML = filtered.map((s, idx) => {
+      const note = studentNotes[s.absen];
+      const terbuka = absenTerbuka.has(s.absen);
 
       const noteCellHtml = note && note.note
-        ? `<div class="note-preview-pill" title="${note.note.replace(/"/g, '&quot;')}">
-             <span class="np-tag"><i class="fa-solid fa-tag"></i> ${note.tag}</span>
-             <span class="np-text">${note.note}</span>
+        ? `<div class="note-preview-pill" title="${Data.aman(note.note)}">
+             <span class="np-tag"><i class="fa-solid fa-tag"></i> ${Data.aman(note.tag)}</span>
+             <span class="np-text">${Data.aman(note.note)}</span>
            </div>`
         : `<span class="note-empty-pill">Belum ada catatan</span>`;
 
-      const actionBtnHtml = `
-        <button type="button" class="btn-table-note" data-nama="${rec.nama}" data-absen="${rec.absen}">
-          <i class="fa-solid fa-pen-to-square"></i> ${note ? 'Ubah' : 'Beri Catatan'}
-        </button>
-      `;
+      const peringatan = s.namaLain.length
+        ? `<br><small class="nama-beda">⚠ Nama lain di absen ini: ${s.namaLain.map(Data.aman).join(', ')}</small>`
+        : '';
+      const tombolLain = s.lainnya.length
+        ? `<br><button type="button" class="btn-percobaan" data-absen="${s.absen}" aria-expanded="${terbuka}">
+             ${terbuka ? 'Tutup' : 'Lihat'} ${s.lainnya.length} percobaan lain
+           </button>`
+        : '';
 
-      tr.innerHTML = `
+      const barisUtama = `
+      <tr>
         <td>${idx + 1}</td>
-        <td><strong>${rec.absen}</strong></td>
-        <td>${rec.nama}</td>
-        <td><strong>${rec.score}</strong></td>
-        <td>${rec.correct} benar, ${wrongCount} salah</td>
-        <td>${rec.time}</td>
-        <td><span class="status-badge ${badgeClass}">${statusText}</span></td>
+        <td><strong>${s.absen}</strong></td>
+        <td>${Data.aman(s.nama)}${peringatan}${tombolLain}</td>
+        ${selPercobaan(s.utama)}
         <td class="admin-note-cell">${noteCellHtml}</td>
-        <td>${actionBtnHtml}</td>
-      `;
-      adminDataTableBody.appendChild(tr);
-    });
+        <td>
+          <button type="button" class="btn-table-note" data-absen="${s.absen}">
+            <i class="fa-solid fa-pen-to-square"></i> ${note ? 'Ubah' : 'Beri Catatan'}
+          </button>
+        </td>
+      </tr>`;
 
-    // Attach click listeners to row action buttons
+      const barisLain = terbuka
+        ? s.lainnya.map((rec) => `
+      <tr class="baris-percobaan">
+        <td></td>
+        <td></td>
+        <td>Percobaan ke-${rec.percobaanKe}<br><small>${Data.aman(rec.nama)}</small></td>
+        ${selPercobaan(rec)}
+        <td></td>
+        <td></td>
+      </tr>`).join('')
+        : '';
+
+      return barisUtama + barisLain;
+    }).join('');
+
     adminDataTableBody.querySelectorAll('.btn-table-note').forEach((btn) => {
+      btn.addEventListener('click', () => openStudentNoteModal(btn.dataset.absen));
+    });
+    adminDataTableBody.querySelectorAll('.btn-percobaan').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const targetNama = btn.getAttribute('data-nama');
-        const targetAbsen = btn.getAttribute('data-absen');
-        openStudentNoteModal(targetNama, targetAbsen);
+        const absen = Number(btn.dataset.absen);
+        if (!absenTerbuka.delete(absen)) absenTerbuka.add(absen);
+        sfx.click();
+        renderAdminDashboard();
       });
     });
   }
 
+  // ── TAB PANEL GURU ──
+  const panelTabs = document.querySelectorAll('.panel-tab[data-panel]');
+  panelTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      sfx.click();
+      panelTabs.forEach((t) => {
+        const aktif = t === tab;
+        t.classList.toggle('active', aktif);
+        t.setAttribute('aria-selected', aktif);
+        document.getElementById(t.dataset.panel).classList.toggle('hidden', !aktif);
+      });
+      if (tab.dataset.panel === 'panelPengaturan') renderPengaturan();
+    });
+  });
+
+  // ── ANALISIS SOAL ──
+  function pilPersen(persen) {
+    if (persen === null) return '<span class="pct-pill">Belum ada data</span>';
+    const warna = persen < 60 ? 'merah' : persen < 80 ? 'kuning' : 'hijau';
+    return `<span class="pct-pill pct-${warna}">${persen}%</span>`;
+  }
+
+  function renderAnalisis() {
+    const { jumlahSiswa, soal, tujuan } = Data.analisisSoal(quizQuestionsBank);
+
+    document.getElementById('analisisKet').textContent = jumlahSiswa
+      ? `Dihitung dari percobaan pertama ${jumlahSiswa} siswa.`
+      : 'Belum ada kuis dengan jawaban per soal. Nilai dari versi lama tidak punya rincian ini.';
+
+    document.getElementById('analisisTujuan').innerHTML = tujuan.map((t) => `
+      <div class="tp-kartu">
+        <strong>${t.kode}</strong>
+        ${t.jumlahSoal ? pilPersen(t.persen) : '<span class="pct-pill">Belum ada soal</span>'}
+        <p>${Data.aman(t.nama)}</p>
+        <small>${t.jumlahSoal} soal${t.jumlah ? `, ${t.benar} dari ${t.jumlah} jawaban benar` : ''}</small>
+      </div>`).join('');
+
+    document.getElementById('analisisSoalBody').innerHTML = soal.map((s) => `
+      <tr>
+        <td><strong>${s.nomor}.</strong> ${Data.aman(s.pertanyaan)}</td>
+        <td><strong title="${Data.aman(Data.TUJUAN[s.tujuan])}">${s.tujuan}</strong></td>
+        <td>${pilPersen(s.persen)}${s.jumlah ? `<br><small>${s.benar} dari ${s.jumlah} siswa</small>` : ''}</td>
+        <td>${s.pengecoh.length
+          ? `${s.pengecoh.map(Data.aman).join('<br>')}<br><small>${s.jumlahPengecoh} siswa${s.pengecoh.length > 1 ? ' masing-masing' : ''}</small>`
+          : s.salahAlasan ? '' : '-'}${s.salahAlasan
+          ? `<br><small>${s.salahAlasan} siswa menjawab benar, tapi alasannya keliru: ${s.alasanKeliru.map(Data.aman).join('; ')}</small>` : ''}${s.waktuHabis ? `<br><small>${s.waktuHabis} siswa kehabisan waktu</small>` : ''}</td>
+      </tr>`).join('');
+  }
+
+  // ── PENGATURAN KUIS & DAFTAR KELAS ──
+  const formPengaturan = document.getElementById('formPengaturan');
+  const aturWaktu = document.getElementById('aturWaktu');
+  const daftarKelasEl = document.getElementById('daftarKelas');
+  const pesanPengaturan = document.getElementById('pesanPengaturan');
+
+  function tambahBarisSiswa(absen, nama) {
+    const baris = document.createElement('div');
+    baris.className = 'baris-siswa';
+    baris.innerHTML = `
+      <input type="number" class="atur-absen" min="1" max="99" aria-label="Nomor absen" placeholder="No">
+      <input type="text" class="atur-nama" maxlength="60" aria-label="Nama siswa" placeholder="Nama siswa">
+      <button type="button" class="btn-hapus-siswa" aria-label="Hapus siswa dari daftar"><i class="fa-solid fa-xmark"></i></button>`;
+    baris.querySelector('.atur-absen').value = absen;
+    baris.querySelector('.atur-nama').value = nama;
+    baris.querySelector('.btn-hapus-siswa').addEventListener('click', () => baris.remove());
+    daftarKelasEl.appendChild(baris);
+    return baris;
+  }
+
+  function renderPengaturan() {
+    const p = Data.bacaPengaturan();
+    aturWaktu.value = String(p.waktu);
+    daftarKelasEl.innerHTML = '';
+    p.daftar.forEach((s) => tambahBarisSiswa(s.absen, s.nama));
+    pesanPengaturan.textContent = p.belumTerkirim && window.PecahanSync.aktif
+      ? 'Perubahan terakhir belum terkirim ke HP siswa. Tekan Simpan untuk mengirim lagi.'
+      : '';
+  }
+
+  document.getElementById('btnTambahSiswa').addEventListener('click', () => {
+    const nomor = [...daftarKelasEl.querySelectorAll('.atur-absen')].map((i) => Number(i.value) || 0);
+    tambahBarisSiswa(Math.max(0, ...nomor) + 1, '').querySelector('.atur-nama').focus();
+  });
+
+  formPengaturan.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const daftar = [...daftarKelasEl.querySelectorAll('.baris-siswa')].map((b) => ({
+      absen: Number(b.querySelector('.atur-absen').value),
+      nama: b.querySelector('.atur-nama').value
+    }));
+    const nomor = daftar.map((s) => s.absen);
+    const ganda = nomor.find((n, i) => nomor.indexOf(n) !== i);
+    let salah = '';
+    if (daftar.length === 0) salah = 'Daftar kelas tidak boleh kosong.';
+    else if (nomor.some((n) => !Number.isInteger(n) || n < 1 || n > 99)) salah = 'Nomor absen harus angka 1 sampai 99.';
+    else if (ganda) salah = `Nomor absen ${ganda} tercatat dua kali.`;
+    if (salah) {
+      pesanPengaturan.textContent = salah;
+      sfx.wrong();
+      return;
+    }
+
+    Data.tulisPengaturan({ waktu: aturWaktu.value, daftar, belumTerkirim: window.PecahanSync.aktif });
+    pesanPengaturan.textContent = 'Menyimpan...';
+    const hasil = await window.PecahanSync.kirimPengaturan(true);
+    renderPengaturan();
+    pesanPengaturan.textContent = hasil.pesan;
+    sfx.pop();
+    renderAdminDashboard();
+  });
+
   // ── MODAL BERI / KELOLA CATATAN SISWA (ADMIN ONLY) ──
-  function populateStudentSelect(targetNama) {
+  function populateStudentSelect(targetAbsen) {
     if (!modalNoteStudentSelect) return;
-    const records = getQuizRecords();
-    const notes = getStudentNotes();
-    const studentsMap = new Map();
-
-    // Collect from records
-    records.forEach(r => {
-      if (r.nama && !studentsMap.has(r.nama.trim().toLowerCase())) {
-        studentsMap.set(r.nama.trim().toLowerCase(), { nama: r.nama.trim(), absen: r.absen });
-      }
-    });
-
-    // Collect from notes
-    Object.values(notes).forEach(n => {
-      if (n.nama && !studentsMap.has(n.nama.trim().toLowerCase())) {
-        studentsMap.set(n.nama.trim().toLowerCase(), { nama: n.nama.trim(), absen: n.absen });
-      }
-    });
+    const siswa = new Map(); // absen -> nama
+    Data.bacaPengaturan().daftar.forEach((s) => siswa.set(s.absen, s.nama));
+    Object.values(Data.bacaCatatan()).forEach((c) => { if (!siswa.get(c.absen)) siswa.set(c.absen, c.nama); });
+    Data.perSiswa().forEach((s) => siswa.set(s.absen, s.nama));
 
     modalNoteStudentSelect.innerHTML = '';
-    const studentList = Array.from(studentsMap.values()).sort((a, b) => (Number(a.absen) || 0) - (Number(b.absen) || 0));
-
-    studentList.forEach(s => {
+    [...siswa.entries()].sort((a, b) => a[0] - b[0]).forEach(([absen, nama]) => {
       const opt = document.createElement('option');
-      opt.value = s.nama;
-      opt.setAttribute('data-absen', s.absen);
-      opt.textContent = `${s.nama} (Absen ${s.absen})`;
+      opt.value = absen;
+      opt.dataset.nama = nama || '';
+      opt.textContent = nama ? `${nama} (Absen ${absen})` : `Absen ${absen}`;
       modalNoteStudentSelect.appendChild(opt);
     });
 
-    if (targetNama) {
-      modalNoteStudentSelect.value = targetNama;
-    }
+    if (targetAbsen) modalNoteStudentSelect.value = targetAbsen;
+  }
+
+  // Isi formulir dengan templat sesuai nilai percobaan pertama; guru bebas mengubahnya.
+  function isiTemplatNilai() {
+    const pertama = Data.percobaanAbsen(modalNoteStudentSelect.value)[0];
+    if (!pertama) return false;
+    const t = Data.templatCatatan(pertama);
+    modalNoteTextarea.value = t.note;
+    modalNoteTagSelect.value = t.tag;
+    return true;
   }
 
   function syncNoteFormWithSelectedStudent() {
     if (!modalNoteStudentSelect) return;
-    const selectedOpt = modalNoteStudentSelect.options[modalNoteStudentSelect.selectedIndex];
-    const nama = modalNoteStudentSelect.value;
-    const absen = selectedOpt ? selectedOpt.getAttribute('data-absen') : '';
+    const absen = modalNoteStudentSelect.value;
 
     if (noteTargetAbsenHint) {
       noteTargetAbsenHint.textContent = absen ? `Nomor Absen: ${absen}` : '';
     }
 
-    const notes = getStudentNotes();
-    const existing = notes[nama.trim().toLowerCase()];
+    const existing = Data.bacaCatatan()[absen];
 
     if (existing && existing.note) {
       if (modalNoteTextarea) modalNoteTextarea.value = existing.note;
@@ -3718,19 +3975,20 @@
     } else {
       if (modalNoteTextarea) modalNoteTextarea.value = '';
       if (modalNoteTagSelect) modalNoteTagSelect.value = 'Sangat Baik';
+      isiTemplatNilai();
       if (btnDeleteStudentNote) btnDeleteStudentNote.classList.add('hidden');
     }
 
     if (adminNoteModalAlert) adminNoteModalAlert.classList.add('hidden');
   }
 
-  function openStudentNoteModal(targetNama, targetAbsen) {
+  function openStudentNoteModal(targetAbsen) {
     if (currentUser.role !== 'admin') {
       alert('Akses Terbatas: Hanya Administrator (Pak Adnan) yang dapat memberikan catatan kepada siswa!');
       return;
     }
 
-    populateStudentSelect(targetNama);
+    populateStudentSelect(targetAbsen);
     syncNoteFormWithSelectedStudent();
 
     if (adminNoteModal) {
@@ -3765,6 +4023,16 @@
     });
   });
 
+  document.getElementById('btnTemplatNilai').addEventListener('click', () => {
+    if (isiTemplatNilai()) {
+      sfx.pop();
+    } else {
+      sfx.wrong();
+      adminNoteModalAlertText.textContent = 'Siswa ini belum mengerjakan kuis.';
+      adminNoteModalAlert.classList.remove('hidden');
+    }
+  });
+
   // Save Note Handler
   if (btnSaveStudentNote) {
     btnSaveStudentNote.addEventListener('click', (e) => {
@@ -3774,13 +4042,12 @@
         return;
       }
 
-      const nama = modalNoteStudentSelect ? modalNoteStudentSelect.value.trim() : '';
+      const absen = modalNoteStudentSelect ? modalNoteStudentSelect.value : '';
       const selectedOpt = modalNoteStudentSelect ? modalNoteStudentSelect.options[modalNoteStudentSelect.selectedIndex] : null;
-      const absen = selectedOpt ? selectedOpt.getAttribute('data-absen') : 1;
       const noteText = modalNoteTextarea ? modalNoteTextarea.value.trim() : '';
       const tag = modalNoteTagSelect ? modalNoteTagSelect.value : 'Tuntas';
 
-      if (!nama || !noteText) {
+      if (!absen || !noteText) {
         sfx.wrong();
         if (adminNoteModalAlert) {
           if (adminNoteModalAlertText) {
@@ -3796,7 +4063,7 @@
         return;
       }
 
-      saveStudentNote(nama, absen, noteText, tag);
+      Data.simpanCatatan(absen, selectedOpt.dataset.nama, tag, noteText, false);
       sfx.celebrate();
       confetti.burst(50);
       closeStudentNoteModal();
@@ -3808,18 +4075,28 @@
   if (btnDeleteStudentNote) {
     btnDeleteStudentNote.addEventListener('click', () => {
       if (currentUser.role !== 'admin') return;
-      const nama = modalNoteStudentSelect ? modalNoteStudentSelect.value.trim() : '';
-      if (!nama) return;
+      const absen = modalNoteStudentSelect ? modalNoteStudentSelect.value : '';
+      if (!absen) return;
 
-      const ok = confirm(`Hapus catatan guru untuk siswa "${nama}"?`);
+      const ok = confirm(`Hapus catatan guru untuk siswa absen ${absen}?`);
       if (ok) {
-        deleteStudentNote(nama);
+        Data.hapusCatatan(absen);
         sfx.pop();
         closeStudentNoteModal();
         renderAdminDashboard();
       }
     });
   }
+
+  document.getElementById('btnAutoNotes').addEventListener('click', () => {
+    const { diisi, dilewati } = Data.isiCatatanOtomatis();
+    renderAdminDashboard();
+    sfx.pop();
+    alert(diisi + dilewati === 0
+      ? 'Belum ada siswa yang mengerjakan kuis.'
+      : `${diisi} catatan diisi otomatis.` +
+        (dilewati ? `\n${dilewati} catatan yang ditulis sendiri oleh guru tidak diubah.` : ''));
+  });
 
   if (btnAdminQuickNote) {
     btnAdminQuickNote.addEventListener('click', () => {
@@ -3853,47 +4130,56 @@
   // Export CSV / Excel with Student Notes
   if (btnExportCSV) {
     btnExportCSV.addEventListener('click', () => {
-      const allRecords = getQuizRecords();
-      const notes = getStudentNotes();
-      if (allRecords.length === 0) {
+      if (Data.bacaNilai().length === 0) {
         alert('Belum ada data nilai untuk diekspor.');
         return;
       }
 
-      let csvContent = 'data:text/csv;charset=utf-8,';
-      csvContent += 'No,Nomor Absen,Nama Siswa,Nilai Kuis,Benar,Salah,Total Soal,Waktu Pengerjaan,Kategori Evaluasi,Catatan Guru\n';
-
-      allRecords.forEach((rec, i) => {
-        const wrong = rec.total - rec.correct;
-        const note = notes[rec.nama.trim().toLowerCase()];
-        const tag = note ? note.tag : '-';
-        const noteText = note ? note.note.replace(/"/g, '""') : '-';
-        csvContent += `${i + 1},"${rec.absen}","${rec.nama}",${rec.score},${rec.correct},${wrong},${rec.total},"${rec.time}","${tag}","${noteText}"\n`;
-      });
-
-      const encodedUri = encodeURI(csvContent);
+      // \uFEFF (BOM) membuat Excel membaca huruf dengan benar
+      const blob = new Blob(['\uFEFF' + Data.buatCSV(quizQuestionsBank)], { type: 'text/csv;charset=utf-8' });
       const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `Rekap_Nilai_PecahanSeru_Beserta_Catatan_${new Date().toISOString().slice(0, 10)}.csv`);
+      link.href = URL.createObjectURL(blob);
+      link.download = `Rekap_Nilai_PecahanSeru_Beserta_Catatan_${Data.sekarang().slice(0, 10)}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
       sfx.celebrate();
     });
   }
 
   // Reset All Data (Admin only)
   if (btnResetData) {
-    btnResetData.addEventListener('click', () => {
-      const ok = confirm('PERINGATAN!\n\nApakah Anda yakin ingin menghapus seluruh data nilai kuis siswa? Tindakan ini tidak dapat dibatalkan.');
+    btnResetData.addEventListener('click', async () => {
+      const ok = await tanyaDialog({
+        judul: 'Hapus semua nilai?',
+        teks: 'Semua nilai kuis di perangkat ini akan hilang dan tidak bisa dikembalikan. ' +
+          (window.PecahanSync.aktif
+            ? 'Nilai di Google Sheets tetap ada dan akan muncul lagi saat nilai diambil. Hapus juga di sana bila perlu. '
+            : '') +
+          'Ketik HAPUS untuk melanjutkan.',
+        ya: 'Hapus semua',
+        tidak: 'Batal',
+        kata: 'HAPUS'
+      });
       if (ok) {
-        localStorage.removeItem(STORAGE_KEY_RECORDS);
+        Data.hapusSemuaNilai();
         sfx.pop();
         renderAdminDashboard();
         alert('Seluruh data nilai berhasil dihapus.');
       }
     });
   }
+
+  // Nyalakan menu Latihan (latihan.js), langkah bertahap, dan Urutkan Pecahan (aktivitas.js)
+  Latihan.mulai({ sfx, confetti, pizza: generateFractionMiniPieSVG, siswa: () => currentUser, bukaLayar: switchScreen });
+  window.PecahanAktivitas.mulai({ sfx, confetti, menang: showGameHubWinModal });
+
+  Level.mulai({
+    sfx,
+    siswa: () => currentUser,
+    permainan: { ut: initGameSession, pizza: initPizzaChefGame, timbangan: initScaleGame }
+  });
 
   // Run initial setup
   updateHeaderProfile();

@@ -6,15 +6,23 @@
   <title>PecahanSeru - Media Pembelajaran Pecahan Interaktif</title>
   <meta name="description" content="Aplikasi media pembelajaran matematika materi pecahan yang interaktif, seru, dan menyenangkan untuk siswa SD/SMP.">
   
+  <!-- PWA: bisa dipasang di HP dan dibuka tanpa internet -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3b82f6">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+
   <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
   
   <!-- Font Awesome Icons for friendly icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/fonts/fontawesome.css">
   
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pwa.css">
+  <link rel="stylesheet" href="latihan.css">
+  <link rel="stylesheet" href="keterbacaan.css">
+  <script src="huruf.js"></script>
 </head>
 <body>
 
@@ -23,7 +31,11 @@
     <button id="btnToggleSound" class="audio-btn" title="Nyalakan/Matikan Suara" aria-label="Toggle Sound">
       <i class="fa-solid fa-volume-high"></i>
     </button>
+    <button type="button" class="audio-btn btn-huruf" title="Perbesar huruf">A+</button>
   </div>
+
+  <!-- Indikator koneksi (diisi pwa.js) -->
+  <div id="netStatus" class="net-status" role="status"></div>
 
   <!-- Background Decorative Animated Shapes -->
   <div class="bg-shape shape-1"></div>
@@ -196,6 +208,20 @@
                 <i id="btnMasukIcon" class="fa-solid fa-arrow-right"></i>
               </button>
             </form>
+
+            <!-- Pasang aplikasi di HP (diatur pwa.js) -->
+            <button type="button" id="btnPasangApp" class="btn-pasang">
+              <i class="fa-solid fa-mobile-screen-button"></i> Pasang di HP
+            </button>
+            <div id="petunjukPasang" class="pasang-petunjuk" hidden>
+              <strong>Cara memasang di Chrome Android:</strong>
+              <ol>
+                <li>Tekan titik tiga <b>⋮</b> di pojok kanan atas.</li>
+                <li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li>
+                <li>Tekan <b>Instal</b>. Selesai!</li>
+              </ol>
+              Kalau dibuka dari WhatsApp, buka dulu alamat ini di Chrome.
+            </div>
 
             <!-- Card Motivational Quote -->
             <div class="card-quote-bar">
@@ -504,6 +530,7 @@
           <button id="btnQuickLogout" class="btn-logout-icon" title="Keluar dari Aplikasi" aria-label="Keluar">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
           </button>
+          <button type="button" class="btn-audio-circle btn-huruf" title="Perbesar huruf">A+</button>
           <button id="btnMenuAudioToggle" class="btn-audio-circle" title="Nyalakan/Matikan Suara" aria-label="Toggle Suara">
             <i class="fa-solid fa-volume-high" id="menuAudioIcon"></i>
           </button>
@@ -577,6 +604,8 @@
       </header>
 
       <!-- 4. ARENA UTAMA: KARAKTER SISWA & GRID 6 TOMBOL 3D GLOSSY -->
+      <div class="banner-remedial banner-menu"></div>
+
       <main class="menu-main-stage">
         <!-- Karakter Kiri: Siswa SD Laki-laki Melambaikan Tangan -->
         <div class="character-pillar character-boy-wrapper" aria-label="Siswa Laki-laki">
@@ -586,7 +615,7 @@
           </div>
         </div>
 
-        <!-- GRID 2 BARIS x 3 KOLOM: 6 TOMBOL GLOSSY 3D INTERAKTIF -->
+        <!-- GRID 7 TOMBOL GLOSSY 3D INTERAKTIF -->
         <div class="menu-buttons-3d-grid" role="group" aria-label="Pilihan Menu Utama">
           
           <!-- 1. MATERI (Hijau - Buku Terbuka) -->
@@ -614,6 +643,27 @@
                 </svg>
               </div>
               <span class="btn-3d-text">MATERI</span>
+            </div>
+            <div class="btn-shine-sweep"></div>
+          </button>
+
+          <!-- LATIHAN (Hijau Toska - Pensil) -->
+          <button type="button" class="btn-3d-glossy btn-menu-latihan" id="menuBtnLatihan" tabindex="0" aria-label="Buka Menu Latihan">
+            <div class="btn-gloss-reflection"></div>
+            <div class="btn-content-wrap">
+              <div class="btn-icon-box">
+                <svg class="btn-svg-symbol" viewBox="0 0 90 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Kertas -->
+                  <rect x="12" y="10" width="50" height="62" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+                  <rect x="21" y="22" width="30" height="4" rx="2" fill="#94a3b8"/>
+                  <rect x="21" y="34" width="24" height="4" rx="2" fill="#94a3b8"/>
+                  <path d="M21 52L27 58L38 46" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- Pensil -->
+                  <path d="M72 14L82 24L50 58L38 62L42 49L72 14Z" fill="#facc15" stroke="#a16207" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M72 14L82 24L76 30L66 21L72 14Z" fill="#fb7185" stroke="#a16207" stroke-width="3" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="btn-3d-text">LATIHAN</span>
             </div>
             <div class="btn-shine-sweep"></div>
           </button>
@@ -1435,6 +1485,11 @@
                 </video>
               </div>
 
+              <div id="videoOfflineMsg" class="video-offline-msg" hidden>
+                <span aria-hidden="true">📶</span>
+                Video perlu internet. Kamu tetap bisa belajar di Materi dan Laboratorium.
+              </div>
+
               <!-- YouTube Link & Video Source Reference below video -->
               <div class="vm-footer">
                 <div class="vm-yt-box">
@@ -1478,7 +1533,7 @@
             <p class="article-lead">Mari pelajari bagaimana melakukan operasi hitung penjumlahan, pengurangan, perkalian, dan pembagian pecahan beserta contoh masalah di kehidupan sehari-hari.</p>
 
             <!-- Penjumlahan & Pengurangan -->
-            <div class="ops-comparison">
+            <div class="ops-comparison satu-kolom">
               <!-- Kasus 1: Penyebut Sama -->
               <div class="ops-card">
                 <div class="ops-header easy">
@@ -1503,25 +1558,16 @@
                 </div>
               </div>
 
-              <!-- Kasus 2: Penyebut Berbeda -->
-              <div class="ops-card">
+              <!-- Kasus 2: Penyebut Berbeda (langkah bertahap, diisi aktivitas.js) -->
+              <div class="ops-card langkah-kartu">
                 <div class="ops-header medium">
                   <i class="fa-solid fa-bolt"></i> 2. Penjumlahan / Pengurangan (Penyebut Berbeda)
                 </div>
                 <div class="ops-body">
-                  <p><b>Langkah 1:</b> Samakan penyebut dengan mencari <b>KPK</b> penyebutnya.</p>
-                  <p><b>Langkah 2:</b> Kalikan pembilang sesuai faktor pengali, lalu operasikan pembilangnya.</p>
-                  
-                  <div class="calc-step-box">
-                    <span class="calc-frac"><sup>1</sup>&frasl;<sub>2</sub></span> + 
-                    <span class="calc-frac"><sup>1</sup>&frasl;<sub>4</sub></span> = 
-                    <span class="calc-frac"><sup>2</sup>&frasl;<sub>4</sub></span> + 
-                    <span class="calc-frac"><sup>1</sup>&frasl;<sub>4</sub></span> = 
-                    <span class="calc-res"><sup>3</sup>&frasl;<sub>4</sub></span>
-                  </div>
+                  <div id="langkahWadah"></div>
 
                   <!-- Trik Silang -->
-                  <div class="formula-box" style="margin-top:12px;">
+                  <div class="formula-box" style="margin-top:18px;">
                     <strong>Trik Rumus Silang Cepat:</strong><br>
                     <code>a/b + c/d = (a&times;d + b&times;c) / (b&times;d)</code>
                   </div>
@@ -1661,6 +1707,40 @@
 
       </div>
 
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- HALAMAN MENU LATIHAN (diisi latihan.js)                  -->
+  <!-- ======================================================== -->
+  <section id="latihanSection" class="app-screen">
+    <div class="container">
+      <div class="screen-header">
+        <button class="btn-back btnBackToMain" title="Kembali ke Menu Utama">
+          <i class="fa-solid fa-arrow-left"></i> <span>Menu Utama</span>
+        </button>
+        <div class="screen-title-group">
+          <h2 class="screen-title"><span class="badge-icon">✏️</span> Latihan Pecahan</h2>
+          <p class="screen-subtitle">Tanpa batas waktu dan tidak masuk nilai. Santai saja!</p>
+        </div>
+      </div>
+
+      <div class="banner-remedial" id="latihanBanner"></div>
+      <div id="latihanPilih" class="latihan-pilih"></div>
+
+      <div id="latihanMain" class="quiz-state-card latihan-main hidden">
+        <div class="latihan-atas">
+          <button type="button" class="btn btn-outline" id="btnGantiTingkat"><i class="fa-solid fa-layer-group"></i> Ganti Tingkat</button>
+          <span class="quiz-live-score" id="latihanHitungan"></span>
+        </div>
+        <div class="question-box">
+          <div class="question-tag" id="latihanTingkat"></div>
+          <h3 class="question-text" id="latihanTanya"></h3>
+          <div class="latihan-gambar" id="latihanGambar"></div>
+        </div>
+        <div class="answer-options-grid" id="latihanOpsi"></div>
+        <div class="explanation-box hidden" id="latihanUmpan" role="status"></div>
+      </div>
     </div>
   </section>
 
@@ -2036,6 +2116,9 @@
               <button class="btn-play-game btn-play-timbangan" id="btnLaunchGameTimbangan">
                 <span>MAIN SEKARANG</span> <i class="fa-solid fa-arrow-right"></i>
               </button>
+              <button class="btn-play-game btn-play-timbangan btn-play-urut" id="btnLaunchGameUrutkan">
+                <span>📏 URUTKAN PECAHAN</span>
+              </button>
             </div>
           </article>
 
@@ -2072,6 +2155,8 @@
             <i class="fa-solid fa-rotate-right"></i> Ulang
           </button>
         </header>
+
+        <div class="level-bar" data-game="ut"></div>
 
         <!-- ── SCORE BAR ── -->
         <div class="ut-scorebar">
@@ -2197,10 +2282,7 @@
           <div class="ut-question-text" id="utQuestionText">Pertanyaan akan muncul di sini...</div>
           <div class="ut-question-visual" id="utQuestionVisual"></div>
           <div class="ut-options-grid" id="utOptionsGrid"></div>
-          <div class="ut-question-feedback hidden" id="utFeedbackMsg">
-            <span id="utFeedbackIcon">✅</span>
-            <span id="utFeedbackText">Jawaban benar!</span>
-          </div>
+          <div class="explanation-box hidden" id="utFeedbackMsg" role="status"></div>
         </div>
       </div>
 
@@ -2219,7 +2301,7 @@
         <div class="ut-win-card">
           <div class="ut-win-trophies">🏆✨🎊</div>
           <h2 class="ut-win-title">SELAMAT!<br>KAMU MENANG!</h2>
-          <p class="ut-win-subtitle">Luar biasa! Kamu telah sampai di kotak 36!</p>
+          <p class="ut-win-subtitle">Luar biasa! Kamu telah sampai di kotak 30!</p>
           <div class="ut-win-stats">
             <div class="ut-win-stat">
               <span class="ws-icon">⭐</span>
@@ -2242,7 +2324,9 @@
             <span class="win-star" id="ws2">⭐</span>
             <span class="win-star" id="ws3">⭐</span>
           </div>
+          <p class="level-hasil"></p>
           <div class="ut-win-buttons">
+            <button class="ut-btn-play-again btn-level-berikut hidden"></button>
             <button class="ut-btn-play-again" id="btnUtPlayAgain">
               <i class="fa-solid fa-rotate-right"></i> Main Lagi
             </button>
@@ -2283,6 +2367,8 @@
             <i class="fa-solid fa-rotate-right"></i> Ulang
           </button>
         </header>
+
+        <div class="level-bar" data-game="pizza"></div>
 
         <!-- Score & Round Status Bar -->
         <div class="game-sub-scorebar">
@@ -2326,11 +2412,7 @@
               <div class="ticket-stamp">PESANAN KHUSUS</div>
               <div class="order-fraction-display">
                 <span class="ord-label">Nilai Pecahan:</span>
-                <div class="order-big-fraction">
-                  <span class="ob-num" id="pizzaTargetNum">3</span>
-                  <span class="ob-bar"></span>
-                  <span class="ob-den" id="pizzaTargetDen">4</span>
-                </div>
+                <div class="order-big-fraction" id="pizzaTarget"></div>
               </div>
               <p class="order-hint-text" id="pizzaTargetHint">Beri topping pada <b>3</b> dari <b>4</b> potong pizza!</p>
             </div>
@@ -2356,7 +2438,7 @@
 
             <!-- Interactive Question & Fraction Choice Cards -->
             <div class="pizza-question-panel" id="pizzaQuestionPanel">
-              <p class="pizza-q-prompt" id="pizzaQPrompt">Tebak Pecahan: <b>Berapa nilai pecahan irisan pizza di atas?</b></p>
+              <p class="pizza-q-prompt" id="pizzaQPrompt">Tebak Pecahan: <b>Berapa bagian pizza yang dipesan?</b></p>
               <div class="pizza-choice-cards" id="pizzaChoiceCards">
                 <!-- Generated dynamically: 1/4, 2/4, 3/4, 4/4 -->
               </div>
@@ -2478,7 +2560,7 @@
             <span class="gsh-emoji">⚖️</span>
             <div>
               <h2 class="gsh-title">TIMBANGAN PECAHAN</h2>
-              <p class="gsh-subtitle">Bandingkan kedua piringan: Mana yang lebih besar, atau apakah sama?</p>
+              <p class="gsh-subtitle" id="timbanganSubjudul">Bandingkan kedua piringan: Mana yang lebih besar, atau apakah sama?</p>
             </div>
             <span class="gsh-emoji">🧠</span>
           </div>
@@ -2487,6 +2569,13 @@
           </button>
         </header>
 
+        <div class="mode-timbangan" role="group" aria-label="Pilih permainan">
+          <button type="button" class="panel-tab active" data-mode="timbang" aria-pressed="true">⚖️ Timbang</button>
+          <button type="button" class="panel-tab" data-mode="urut" aria-pressed="false">📏 Urutkan</button>
+        </div>
+
+        <div id="modeTimbang">
+        <div class="level-bar" data-game="timbangan"></div>
         <!-- Score & Round Status Bar -->
         <div class="game-sub-scorebar">
           <div class="sub-stat-chip chip-round">
@@ -2589,6 +2678,40 @@
           </div>
         </div>
 
+        </div><!-- end modeTimbang -->
+
+        <!-- Urutkan Pecahan di garis bilangan (aktivitas.js) -->
+        <div id="modeUrut" class="hidden">
+          <div class="game-sub-scorebar">
+            <div class="sub-stat-chip chip-round">
+              <span class="chip-icon">📏</span>
+              <span class="chip-label">Ronde</span>
+              <strong id="urutRonde">1 / 5</strong>
+            </div>
+            <div class="sub-stat-chip chip-score">
+              <span class="chip-icon">⭐</span>
+              <span class="chip-label">Skor</span>
+              <strong id="urutSkor">0</strong>
+            </div>
+            <div class="sub-stat-chip chip-streak">
+              <span class="chip-icon">✅</span>
+              <span class="chip-label">Benar</span>
+              <strong id="urutBenar">0</strong>
+            </div>
+          </div>
+          <div class="urut-panggung">
+            <p class="urut-perintah">Geser kartu ke garis, dari yang <b>terkecil</b> ke yang <b>terbesar</b>. Bisa juga ketuk kartu, lalu ketuk garis.</p>
+            <div class="urut-papan" id="urutPapan">
+              <div class="urut-garis"></div>
+              <span class="urut-ujung kiri">0</span>
+              <span class="urut-ujung kanan">1</span>
+              <div class="urut-baki"></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnUrutPeriksa" disabled><i class="fa-solid fa-check"></i> Periksa</button>
+            <div class="explanation-box hidden" id="urutUmpan" role="status"></div>
+          </div>
+        </div>
+
       </div>
     </div><!-- end gameViewTimbangan -->
 
@@ -2622,8 +2745,10 @@
           <span class="win-star gh-star" id="ghStar2">⭐</span>
           <span class="win-star gh-star" id="ghStar3">⭐</span>
         </div>
+        <p class="level-hasil"></p>
         <div class="ut-win-buttons">
-          <button class="ut-btn-play-again" id="btnGhPlayAgain">
+            <button class="ut-btn-play-again btn-level-berikut hidden"></button>
+            <button class="ut-btn-play-again" id="btnGhPlayAgain">
             <i class="fa-solid fa-rotate-right"></i> Main Lagi
           </button>
           <button class="ut-btn-menu btnBackToGameLobby">
@@ -2737,13 +2862,13 @@
                   </svg>
                 </div>
 
-                <h3 class="quiz-headline-3d">Tantangan 10 Soal Pecahan</h3>
+                <h3 class="quiz-headline-3d">Tantangan <span class="teks-jumlah-soal">13</span> Soal Pecahan</h3>
                 <p class="quiz-subdesc">Jawablah 10 pertanyaan pilihan ganda seputar konsep pecahan, perbandingan, dan operasi hitung sederhana.</p>
                 
                 <div class="quiz-rules-list cute-rules-pill">
                   <div class="q-rule-item">
                     <span class="rule-icon-badge badge-blue"><i class="fa-solid fa-clock"></i></span>
-                    <span class="rule-txt"><strong>Waktu:</strong> 30 detik per soal</span>
+                    <span class="rule-txt"><strong>Waktu:</strong> <span class="teks-waktu-kuis">60 detik per soal</span></span>
                   </div>
                   <div class="q-rule-item">
                     <span class="rule-icon-badge badge-gold"><i class="fa-solid fa-star"></i></span>
@@ -2812,10 +2937,10 @@
           <!-- Quiz Top Info Bar -->
           <div class="quiz-top-bar">
             <div class="question-tracker">
-              Soal <span id="currentQuestionNum">1</span> dari <span id="totalQuestionsNum">10</span>
+              Soal <span id="currentQuestionNum">1</span> dari <span id="totalQuestionsNum">13</span>
             </div>
             <div class="quiz-timer-box" id="quizTimerBadge">
-              <i class="fa-solid fa-stopwatch"></i> <span id="quizTimeRemaining">30</span>s
+              <i class="fa-solid fa-stopwatch"></i> <span id="quizTimeRemaining">60</span><span id="quizTimeUnit">s</span>
             </div>
             <div class="quiz-live-score">
               Skor: <span id="quizLiveScore">0</span>
@@ -2841,11 +2966,18 @@
             <!-- Dynamic generated options -->
           </div>
 
+          <!-- Tingkat 2: alasan (soal dua tingkat) -->
+          <div id="alasanBox" class="alasan-box hidden">
+            <h4>🤔 Mengapa? Pilih alasanmu.</h4>
+            <div class="answer-options-grid alasan-grid" id="alasanGrid"></div>
+          </div>
+
           <!-- Immediate Feedback Explanation (Shown after answering) -->
           <div class="explanation-box hidden" id="explanationBox">
             <div class="exp-header" id="expHeader">
               <i class="fa-solid fa-circle-check"></i> <span>Jawabanmu Benar!</span>
             </div>
+            <div id="pesanKhusus"></div>
             <p class="exp-text" id="expText">Pembahasan lengkap mengenai pertanyaan ini...</p>
             <button class="btn btn-primary btn-bounce" id="btnNextQuestion">
               Lanjut ke Soal Berikutnya <i class="fa-solid fa-arrow-right"></i>
@@ -2882,6 +3014,8 @@
                 <span class="r-lbl">Bintang</span>
               </div>
             </div>
+
+            <div class="banner-remedial"></div>
 
             <div class="result-buttons">
               <button class="btn btn-outline" id="btnRetakeQuiz">
@@ -2930,27 +3064,38 @@
           </ul>
         </div>
 
+        <!-- Menu LATIHAN -->
+        <div class="guide-card">
+          <div class="guide-icon" style="background: linear-gradient(135deg, #ccfbf1, #99f6e4); color: #0f766e;"><i class="fa-solid fa-pencil"></i></div>
+          <h3>2. Menu LATIHAN (Belajar Tanpa Batas Waktu)</h3>
+          <ul>
+            <li>Klik tombol hijau toska <b>LATIHAN</b> di Menu Utama, lalu pilih tingkat 1, 2, atau 3.</li>
+            <li>Kalau jawabanmu salah, baca penjelasannya, lalu tekan <b>Coba Soal Mirip</b>.</li>
+            <li>Latihan tidak masuk nilai. Boleh diulang sesukamu!</li>
+          </ul>
+        </div>
+
         <!-- Menu 2: GAME -->
         <div class="guide-card">
           <div class="guide-icon icon-orange"><i class="fa-solid fa-gamepad"></i></div>
-          <h3>2. Menu GAME (Arena 4 Permainan Edukatif)</h3>
+          <h3>3. Menu GAME (Arena 4 Permainan Edukatif)</h3>
           <ul>
             <li>Klik tombol oranye <b>GAME</b> di Menu Utama untuk masuk ke arena bermain sambil belajar.</li>
-            <li><b>🐍🪜 Ular Tangga Pecahan:</b> Lempar dadu 3D, jawab soal konversi pecahan untuk memanjat tangga, dan hindari ular licik menuju kotak 36.</li>
+            <li><b>🐍🪜 Ular Tangga Pecahan:</b> Lempar dadu 3D, jawab soal konversi pecahan untuk memanjat tangga, dan hindari ular licik menuju kotak 30.</li>
             <li><b>🍕👨‍🍳 Koki Pizza:</b> Hias topping lezat pada irisan pizza sesuai nilai pecahan pesanan pembeli lapar.</li>
             <li><b>🎈🎯 Balon Senilai:</b> Asah ketangkasanmu mencari dan meletuskan balon pecahan yang senilai dengan target dalam 40 detik!</li>
-            <li><b>⚖️🧠 Timbangan Pecahan:</b> Amati diagram visual dan tentukan relasi Lebih Besar (&gt;), Sama (=), atau Lebih Kecil (&lt;).</li>
+            <li><b>⚖️🧠 Timbangan Pecahan:</b> Amati diagram visual dan tentukan relasi Lebih Besar (&gt;), Sama (=), atau Lebih Kecil (&lt;). Di <b>Urutkan</b>, geser kartu pecahan ke garis bilangan.</li>
           </ul>
         </div>
 
         <!-- Menu 3: QUIZ -->
         <div class="guide-card">
           <div class="guide-icon icon-purple"><i class="fa-solid fa-pen-to-square"></i></div>
-          <h3>3. Menu QUIZ (Uji Kemampuan &amp; Pembahasan Instan)</h3>
+          <h3>4. Menu QUIZ (Uji Kemampuan &amp; Pembahasan Instan)</h3>
           <ul>
             <li>Klik tombol biru <b>QUIZ</b> di Menu Utama untuk menguji pemahaman pecahan kamu.</li>
-            <li>Kerjakan <b>10 soal acak berbobot</b> seputar pecahan dan konversinya.</li>
-            <li>Setiap soal memiliki timer hitung mundur <b>30 detik</b> — pilih jawaban yang paling tepat!</li>
+            <li>Kerjakan <b><span class="teks-jumlah-soal">13</span> soal</b> seputar pecahan. Di 3 soal terakhir, pilih juga alasanmu. Keduanya harus benar!</li>
+            <li>Waktu kuis: <b class="teks-waktu-kuis">60 detik per soal</b> — pilih jawaban yang paling tepat!</li>
             <li>Dapatkan <b>pembahasan langsung</b> seketika setelah menjawab untuk belajar dari kunci jawaban.</li>
             <li>Skor nilai (0–100), bintang ⭐, dan koin 🪙 otomatis tersimpan di rekap nilai guru.</li>
           </ul>
@@ -2959,7 +3104,7 @@
         <!-- Menu 4: PETUNJUK -->
         <div class="guide-card">
           <div class="guide-icon" style="background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed;"><i class="fa-solid fa-compass"></i></div>
-          <h3>4. Menu PETUNJUK (Panduan Aplikasi Lengkap)</h3>
+          <h3>5. Menu PETUNJUK (Panduan Aplikasi Lengkap)</h3>
           <ul>
             <li>Klik tombol ungu <b>PETUNJUK</b> di Menu Utama untuk membuka halaman panduan ini.</li>
             <li>Pelajari fungsi setiap tombol, aturan permainan, dan alur penggunaan media belajar.</li>
@@ -2971,7 +3116,7 @@
         <!-- Menu 5: HASIL -->
         <div class="guide-card">
           <div class="guide-icon icon-green"><i class="fa-solid fa-award"></i></div>
-          <h3>5. Menu HASIL (Pencapaian Siswa &amp; Rekap Nilai)</h3>
+          <h3>6. Menu HASIL (Pencapaian Siswa &amp; Rekap Nilai)</h3>
           <ul>
             <li>Klik tombol pink <b>HASIL</b> di Menu Utama untuk memeriksa rapor pencapaian.</li>
             <li><b>Tampilan Siswa:</b> Melihat riwayat skor kuis, total bintang yang diraih, koin reward, serta lencana kehormatan juara.</li>
@@ -2983,7 +3128,7 @@
         <!-- Menu 6: KELUAR -->
         <div class="guide-card">
           <div class="guide-icon" style="background: linear-gradient(135deg, #fee2e2, #fecdd3); color: #e11d48;"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
-          <h3>6. Menu KELUAR (Manajemen Sesi Belajar)</h3>
+          <h3>7. Menu KELUAR (Manajemen Sesi Belajar)</h3>
           <ul>
             <li>Klik tombol merah <b>KELUAR</b> di Menu Utama untuk mengakhiri sesi belajar secara aman.</li>
             <li>Akan muncul jendela konfirmasi agar kamu tidak sengaja keluar saat sedang belajar.</li>
@@ -2994,7 +3139,7 @@
         <!-- Menu 7: TIPS & TRIK PECAHAN -->
         <div class="guide-card">
           <div class="guide-icon" style="background: linear-gradient(135deg, #fef9c3, #fde68a); color: #b45309;"><i class="fa-solid fa-lightbulb"></i></div>
-          <h3>7. Tips Kilat Konversi &amp; Konsep Pecahan</h3>
+          <h3>8. Tips Kilat Konversi &amp; Konsep Pecahan</h3>
           <ul>
             <li><b>Pembilang (atas)</b> = Jumlah bagian yang diambil atau diwarnai.</li>
             <li><b>Penyebut (bawah)</b> = Jumlah seluruh potongan yang sama besar.</li>
@@ -3157,6 +3302,12 @@
             <button class="btn btn-purple" id="btnAdminQuickNote">
               <i class="fa-solid fa-pen-to-square"></i> Beri / Kelola Catatan Siswa
             </button>
+            <button class="btn btn-purple" id="btnAutoNotes">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Isi catatan otomatis untuk semua
+            </button>
+            <button class="btn btn-primary hidden" id="btnAmbilNilai">
+              <i class="fa-solid fa-cloud-arrow-down"></i> Ambil Nilai Siswa
+            </button>
             <button class="btn btn-success" id="btnExportCSV">
               <i class="fa-solid fa-file-excel"></i> Unduh Rekap (CSV/Excel)
             </button>
@@ -3166,6 +3317,14 @@
           </div>
         </div>
 
+        <!-- Tab Panel Guru -->
+        <div class="panel-tabs" role="tablist" aria-label="Bagian panel guru">
+          <button type="button" class="panel-tab active" role="tab" aria-selected="true" data-panel="panelRekap">Rekap Nilai</button>
+          <button type="button" class="panel-tab" role="tab" aria-selected="false" data-panel="panelAnalisis">Analisis Soal</button>
+          <button type="button" class="panel-tab" role="tab" aria-selected="false" data-panel="panelPengaturan">Pengaturan</button>
+        </div>
+
+        <div id="panelRekap" role="tabpanel">
         <!-- Admin Filter & Search Toolbar -->
         <div class="admin-filter-bar">
           <div class="search-input-wrap">
@@ -3185,7 +3344,7 @@
         <!-- Master Data Table -->
         <div class="history-table-card">
           <div class="table-info-bar">
-            <span>Menampilkan <strong id="adminRowCount">0</strong> rekaman nilai siswa</span>
+            <span>Menampilkan <strong id="adminRowCount">0</strong> siswa. Nilai utama adalah percobaan pertama.</span>
           </div>
           <div class="table-responsive">
             <table class="data-table" id="adminDataTable">
@@ -3207,6 +3366,54 @@
               </tbody>
             </table>
           </div>
+        </div>
+        </div>
+
+        <!-- Analisis Soal -->
+        <div id="panelAnalisis" class="hidden" role="tabpanel">
+          <div class="history-table-card">
+            <h3>Ketercapaian Tujuan Pembelajaran</h3>
+            <p class="panel-ket" id="analisisKet"></p>
+            <div class="tp-grid" id="analisisTujuan"></div>
+          </div>
+          <div class="history-table-card">
+            <h3>Analisis per Soal</h3>
+            <p class="panel-ket">
+              <span class="pct-pill pct-merah">di bawah 60%</span>
+              <span class="pct-pill pct-kuning">60–79%</span>
+              <span class="pct-pill pct-hijau">80% ke atas</span>
+            </p>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Soal</th><th>Tujuan</th><th>Menjawab Benar</th><th>Pengecoh Terbanyak Dipilih</th></tr>
+                </thead>
+                <tbody id="analisisSoalBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pengaturan Kuis & Daftar Kelas -->
+        <div id="panelPengaturan" class="hidden" role="tabpanel">
+          <form id="formPengaturan" class="history-table-card" novalidate>
+            <h3>Waktu Kuis</h3>
+            <label class="panel-ket" for="aturWaktu">Waktu menjawab untuk setiap soal</label>
+            <select id="aturWaktu" class="custom-select">
+              <option value="30">30 detik</option>
+              <option value="45">45 detik</option>
+              <option value="60">60 detik</option>
+              <option value="0">Tanpa batas</option>
+            </select>
+
+            <h3 class="panel-judul-2">Daftar Kelas</h3>
+            <p class="panel-ket">Hanya nomor absen di daftar ini yang bisa masuk. Nama boleh dikosongkan.</p>
+            <div id="daftarKelas" class="daftar-kelas"></div>
+            <button type="button" class="btn btn-outline" id="btnTambahSiswa"><i class="fa-solid fa-plus"></i> Tambah Siswa</button>
+
+            <p class="panel-pesan" id="pesanPengaturan" role="status"></p>
+            <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan</button>
+          </form>
         </div>
       </div>
 
@@ -3272,6 +3479,7 @@
               <div class="quick-template-chips-wrap">
                 <span class="qt-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Template Catatan Cepat:</span>
                 <div class="qt-chips">
+                  <button type="button" class="qt-chip" id="btnTemplatNilai">📊 Sesuai Nilai</button>
                   <button type="button" class="qt-chip" data-text="Luar biasa! Pemahaman konsep pecahan sangat matang dan teliti. Pertahankan prestasimu!">🌟 Sangat Baik</button>
                   <button type="button" class="qt-chip" data-text="Bagus sekali! Tingkatkan latihan pada operasi pengurangan pecahan penyebut berbeda.">🔍 Pecahan Berbeda</button>
                   <button type="button" class="qt-chip" data-text="Disarankan untuk mengulang simulator pizza pecahan dan meminta bimbingan jika ada kesulitan.">🌱 Perlu Bimbingan</button>
@@ -3347,6 +3555,25 @@
     </div>
   </div>
 
+  <!-- Dialog tanya umum (diatur tanyaDialog di script.js) -->
+  <div id="tanyaModal" class="modal-backdrop logout-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tanyaJudul">
+    <div class="logout-modal-card">
+      <h3 class="logout-modal-title" id="tanyaJudul"></h3>
+      <p class="logout-modal-desc" id="tanyaTeks"></p>
+      <input type="text" id="tanyaInput" class="tanya-input" autocomplete="off" autocapitalize="characters" aria-labelledby="tanyaTeks">
+      <div class="logout-modal-actions">
+        <button type="button" class="btn-logout-cancel" id="tanyaTidak"></button>
+        <button type="button" class="btn-logout-confirm" id="tanyaYa"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="nilai.js"></script>
+  <script src="pwa.js"></script>
+  <script src="latihan.js"></script>
+  <script src="aktivitas.js"></script>
+  <script src="level.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

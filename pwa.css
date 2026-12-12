@@ -1,0 +1,174 @@
+/* Indikator koneksi, tombol pasang, dan pesan video offline */
+.net-status {
+  position: fixed;
+  left: calc(8px + env(safe-area-inset-left, 0px));
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 16px);
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  border: 2px solid #10b981;
+  color: #065f46;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none; /* tidak menghalangi tombol di bawahnya */
+}
+.net-status::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+}
+.net-status[data-state='offline'] { border-color: #f97316; color: #9a3412; }
+.net-status[data-state='offline']::before { background: #f97316; }
+.net-status[data-state='wait'] { border-color: #3b82f6; color: #1e40af; }
+.net-status[data-state='wait']::before { background: #3b82f6; }
+
+.btn-pasang {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: 2px solid #10b981;
+  border-radius: var(--radius-full);
+  background: var(--accent-green-light);
+  color: #065f46;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pasang-petunjuk {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #f0f7ff;
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.pasang-petunjuk ol { margin: 6px 0; padding-left: 20px; }
+
+.video-offline-msg {
+  padding: 32px 20px;
+  border-radius: var(--radius-md);
+  background: var(--accent-orange-light);
+  color: #9a3412;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.video-offline-msg span { display: block; font-size: 2.4rem; }
+
+.btn-pasang[hidden], .pasang-petunjuk[hidden], .video-offline-msg[hidden], .vm-player-wrapper[hidden] { display: none !important; }
+
+/* Tombol panel guru turun ke baris baru di layar kecil, tidak terpotong */
+@media (max-width: 768px) {
+  .admin-dashboard-banner,
+  .admin-dashboard-banner .admin-actions { flex-wrap: wrap; }
+  .admin-header-left { min-width: 0; }
+  .admin-header-left > div:last-child { min-width: 0; }
+}
+
+/* ── Panel guru: tab, analisis soal, pengaturan ── */
+.panel-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.panel-tab {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  color: var(--text-main);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel-tab.active { background: var(--primary-hover); border-color: var(--primary-hover); color: #ffffff; }
+.panel-ket { display: block; margin: 6px 0 12px; color: var(--text-muted); font-size: 0.9rem; }
+.panel-judul-2 { margin-top: 28px; }
+.panel-pesan { min-height: 1.4em; margin: 14px 0; font-weight: 700; }
+#panelAnalisis .history-table-card + .history-table-card { margin-top: 18px; }
+
+.tp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tp-kartu { padding: 14px 16px; border: 2px solid var(--border-color); border-radius: var(--radius-sm); background: #ffffff; }
+.tp-kartu strong { margin-right: 8px; font-family: var(--font-display); font-size: 1.15rem; }
+.tp-kartu p { margin: 8px 0 4px; font-size: 0.9rem; }
+.tp-kartu small, #hasilViewAdmin td small { color: var(--text-muted); }
+
+.pct-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.pct-merah { background: #fee2e2; color: #991b1b; }
+.pct-kuning { background: #fef3c7; color: #854d0e; }
+.pct-hijau { background: #d1fae5; color: #065f46; }
+
+.btn-percobaan {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--primary-light);
+  color: #1d4ed8;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.baris-percobaan td { background: #f8fafc; }
+#hasilViewAdmin td small.nama-beda { color: #b45309; font-weight: 700; }
+
+.daftar-kelas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 520px; margin-bottom: 14px; }
+.baris-siswa { display: flex; gap: 8px; }
+.baris-siswa input, .tanya-input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+.baris-siswa .atur-absen { width: 72px; flex: none; }
+.baris-siswa .atur-nama { flex: 1; }
+.btn-hapus-siswa {
+  flex: none;
+  width: 44px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent-coral-light);
+  color: #b91c1c;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.tanya-input { width: 100%; margin-bottom: 18px; text-align: center; font-weight: 700; }
+#tanyaYa:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (max-width: 768px) {
+  /* Semua kolom analisis muat di layar HP */
+  #panelAnalisis .history-table-card { padding: 18px 12px; }
+  #panelAnalisis .data-table { min-width: 0; }
+  #panelAnalisis .data-table th,
+  #panelAnalisis .data-table td { padding: 10px 6px; font-size: 0.82rem; }
+}

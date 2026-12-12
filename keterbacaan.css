@@ -1,0 +1,225 @@
+/* Keterbacaan di HP kecil, retak, atau silau, dan di Papan Interaktif.
+   Dimuat paling akhir. Semua ukuran huruf memakai rem supaya ikut membesar dengan tombol A+ (huruf.js). */
+
+/* ── Teks soal: minimal 18px, membesar di layar lebar ── */
+.question-text,
+.ut-question-text,
+.decision-prompt,
+.pizza-q-prompt,
+.order-hint-text,
+.langkah-perintah,
+.urut-perintah {
+  font-size: clamp(1.2rem, 1rem + 0.9vw, 2rem) !important;
+  line-height: 1.5 !important;
+  color: #1e293b;
+}
+.customer-speech-bubble,
+.pizza-feedback-box p,
+.exp-text,
+.exp-header,
+.exp-body strong,
+.exp-body p,
+.pesan-khusus p,
+.langkah-pesan,
+.langkah-ringkas,
+.level-pesan,
+.level-hasil {
+  font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.6rem) !important;
+  line-height: 1.5;
+}
+.exp-text, .exp-body p { color: #334155; }
+.exp-header.correct { color: #047857; }
+.exp-header.wrong { color: #b91c1c; }
+
+/* ── Tombol jawaban: tinggi minimal 48px, jarak minimal 8px ── */
+.btn-option,
+.ut-option-btn,
+.btn-pizza-choice,
+.btn-scale-choice,
+.btn-challenge,
+.langkah-pilihan {
+  min-height: 52px !important;
+  font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.6rem) !important;
+}
+.choice-txt, .p-choice-label { font-size: clamp(1rem, 0.9rem + 0.4vw, 1.4rem) !important; color: #334155; }
+.langkah-pilihan { min-width: 48px; }
+.answer-options-grid { gap: 14px !important; }
+.ut-options-grid,
+.pizza-choice-cards,
+.scale-choice-buttons,
+.kelipatan > div,
+.langkah-opsi,
+.potong-aksi { gap: 10px !important; }
+.btn-option > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.btn-option .opt-letter { color: #1e293b; }
+.btn-option.correct .opt-letter { background: #047857; color: #ffffff; }
+.btn-option.wrong .opt-letter { background: #b91c1c; color: #ffffff; }
+
+/* ── Latar soal polos terang, teks gelap ── */
+#quizPlayCard,
+.latihan-main,
+.ut-modal-card,
+.scale-decision-panel,
+.pizza-question-panel,
+.customer-speech-bubble,
+.pizza-customer-ticket,
+.ticket-body,
+.langkah-kartu,
+.potong-kartu,
+.urut-panggung {
+  background: #ffffff !important;
+  backdrop-filter: none;
+}
+.scale-explanation-card { background: #f0fdf4 !important; }
+.customer-speech-bubble, .pizza-q-prompt, .order-hint-text { color: #1e293b; }
+.question-tag { color: #1d4ed8; }
+.quiz-timer-box { color: #b91c1c !important; }
+.question-tracker, .quiz-live-score { color: #334155; }
+
+/* Pilihan pizza: warna benar/salah tetap terbaca */
+.btn-pizza-choice { color: #9a3412; }
+.btn-pizza-choice .p-choice-frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.btn-pizza-choice .p-line { width: 100%; min-width: 26px; height: 2px; background: currentColor; }
+.btn-pizza-choice .p-choice-label { display: block; }
+.btn-pizza-choice.correct, .btn-pizza-choice.correct:hover { background: #d1fae5; color: #065f46; border-color: #047857; }
+.btn-pizza-choice.wrong, .btn-pizza-choice.wrong:hover { background: #fee2e2; color: #991b1b; border-color: #b91c1c; }
+.btn-pizza-choice:hover:not(.correct):not(.wrong) { background: #fff7ed; color: #9a3412; }
+.order-big-fraction { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; color: #9a3412; }
+
+/* ── Ular Tangga: kartu umpan balik ── */
+#utFeedbackMsg { margin-top: 12px; text-align: left; }
+#utFeedbackMsg .btn { width: 100%; min-height: 48px; justify-content: center; }
+#utFeedbackMsg .btn:disabled { opacity: 1; background: #475569; box-shadow: none; cursor: wait; }
+
+/* ── Pilih level ── */
+.level-bar { padding: 12px 12px 0; text-align: center; }
+.level-tombol { display: flex; justify-content: center; gap: 10px; }
+.btn-level {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 220px;
+  min-height: 56px;
+  padding: 6px 4px;
+  border: 3px solid #94a3b8;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.btn-level span, .btn-level small { display: block; }
+.btn-level small { color: #a16207; font-size: 1.05em; }
+.btn-level.active { border-color: #1d4ed8; background: #dbeafe; color: #1e3a8a; }
+.btn-level.active small { color: #854d0e; }
+.btn-level.terkunci { border-style: dashed; background: #f1f5f9; color: #475569; }
+.level-pesan { margin: 6px 0 0; color: #9a3412; font-weight: 700; }
+.level-pesan:empty { display: none; }
+.level-hasil { margin: 0 0 14px; color: #1e3a8a; font-weight: 700; }
+.level-hasil:empty { display: none; }
+.win-star.kosong { filter: grayscale(1) opacity(0.3); }
+.ut-win-buttons { flex-wrap: wrap; }
+.ut-win-card { max-height: 94vh; overflow-y: auto; }
+
+.btn-level-berikut { background: #1d4ed8; box-shadow: 0 5px 0 #1e3a8a; }
+
+/* ── Tombol A+ ── */
+.audio-control-bar { display: flex; gap: 8px; }
+.btn-huruf { font-family: var(--font-display); font-size: 18px !important; font-weight: 700; }
+.btn-huruf.besar { background: #1d4ed8; color: #ffffff; }
+
+/* ── Layar HP ── */
+@media (max-width: 768px) {
+  /* Tombol suara dan A+ ikut tergulir, jadi tidak menutupi soal. */
+  .audio-control-bar { position: absolute !important; }
+  .audio-btn { width: 44px !important; height: 44px !important; }
+  /* Status koneksi menjadi pita tipis di paling bawah, bukan gelembung di atas tombol. */
+  .net-status {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: none;
+    justify-content: center;
+    padding: 3px 10px calc(3px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    border-top: 2px solid #10b981;
+    border-radius: 0;
+    font-size: 12px;
+    box-shadow: none;
+  }
+  .app-screen { padding-bottom: 36px; }
+  .ut-modal-overlay, .ut-win-overlay { padding: 8px 8px 34px; }
+  .ut-modal-card { padding: 18px 14px; max-height: 100%; }
+  #quizPlayCard { padding: 20px 16px; }
+  .explanation-box { padding: 16px 14px; }
+}
+
+/* ── Papan Interaktif ── */
+@media (min-width: 1400px) {
+  .ut-modal-card { max-width: 820px; }
+  .scale-decision-panel, .pizza-question-panel { max-width: 860px; }
+}
+
+/* ── HP: kepala game, timbangan, pizza, dan kartu hasil muat di layar ── */
+@media (max-width: 768px) {
+  /* Baris 1: tombol. Baris 2: judul. Sisi kanan dikosongkan untuk tombol suara dan A+. */
+  .ut-header,
+  .game-sub-header {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 112px;
+    padding: 10px 62px 10px 10px !important;
+  }
+  .ut-title-block,
+  .gsh-title-center { order: 3; flex: 1 1 100%; min-width: 0; justify-content: flex-start; text-align: left; }
+  .ut-title-emoji:last-child,
+  .gsh-emoji:last-child { display: none; }
+  .ut-btn-back, .ut-btn-reset,
+  .btn-sub-back, .btn-sub-home, .btn-sub-reset { min-height: 44px; padding: 8px 10px; white-space: nowrap; }
+  .game-hub-header { padding-right: 58px !important; }
+
+  .pizza-game-stage { grid-template-columns: minmax(0, 1fr); padding: 16px 8px; }
+  .pizza-game-stage > * { min-width: 0; }
+  .ticket-header { flex-wrap: wrap; }
+  .customer-speech-bubble { min-width: 0; }
+
+  /* Piringan tetap tegak lurus saat lengan timbangan miring, jadi tidak saling menimpa. */
+  .pan-dish { width: 128px; padding: 10px 6px; }
+  .pan-left { left: 4px; }
+  .pan-right { right: 4px; }
+  .scale-beam-bar.tilt-left { transform: rotate(-9deg); }
+  .scale-beam-bar.tilt-right { transform: rotate(9deg); }
+  .scale-pan-assembly { transform-origin: 50% 0; }
+  .tilt-left .scale-pan-assembly { transform: rotate(9deg); }
+  .tilt-right .scale-pan-assembly { transform: rotate(-9deg); }
+}
+@media (max-width: 560px) {
+  .pizza-choice-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .achieve-stat-cards { flex-direction: column; width: 100%; }
+  /* Nama panjang turun ke barisnya sendiri, tidak lagi dipotong "...". */
+  .menu-user-statusbar { flex-wrap: wrap; justify-content: center; }
+  .user-profile-badge { flex: 0 1 auto !important; max-width: 100% !important; }
+  .user-badge-text .greeting-sub { font-size: 0.75rem !important; }
+  .user-badge-text .greeting-name { font-size: 0.9rem !important; white-space: normal !important; }
+}
+@media (min-width: 769px) {
+  .ut-header, .game-sub-header { padding-right: 136px; }
+}
+.user-avatar-badge { font-size: 17px !important; line-height: 1; }
+
+/* Jendela soal dan kemenangan selalu tepat di tengah layar, walau halaman sedang digulir.
+   (transform dan z-index pada layar membuat lapisan "fixed" ikut tinggi halaman dan tertutup tombol melayang.) */
+.app-screen.active { transform: none; }
+#gameSection.active { z-index: auto; }
+.ut-modal-overlay, .ut-win-overlay { z-index: 1001; }
+@media (max-width: 768px) {
+  .ut-win-card { max-height: calc(100vh - 46px); padding: 18px 14px; }
+  .meter-actions { flex-wrap: wrap; width: 100%; }
+  .btn-pizza-action { flex: 1 1 auto; justify-content: center; min-height: 48px; }
+}
+@media (min-width: 1400px) {
+  .pizza-game-stage { max-width: 1360px; grid-template-columns: 500px minmax(0, 1fr); }
+}

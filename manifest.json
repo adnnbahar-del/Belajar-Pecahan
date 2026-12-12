@@ -1,0 +1,17 @@
+{
+  "id": "/Belajar-Pecahan/",
+  "name": "Belajar Pecahan",
+  "short_name": "Pecahan",
+  "description": "Belajar pecahan yang seru untuk siswa kelas VI SD, bisa dibuka tanpa internet.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f0f7ff",
+  "theme_color": "#3b82f6",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
