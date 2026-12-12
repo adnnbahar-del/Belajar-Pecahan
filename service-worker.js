@@ -2,20 +2,22 @@
  * Service worker "Belajar Pecahan": membuat aplikasi bisa dibuka tanpa internet.
  *
  * PENTING: setiap kali ada berkas aplikasi yang diubah, NAIKKAN angka versi di bawah
- * (misalnya v6 -> v7). Tanpa itu, HP siswa tetap memakai versi lama.
+ * (misalnya v7 -> v8). Tanpa itu, HP siswa tetap memakai versi lama.
  */
 const CACHE_PREFIX = 'pecahan-';
-const CACHE_NAME = CACHE_PREFIX + 'v6';
+const CACHE_NAME = CACHE_PREFIX + 'v7';
 
-// Semua berkas yang dibutuhkan siswa. Suara dibuat langsung oleh script.js, jadi tidak ada berkas audio.
+// Semua berkas yang dibutuhkan siswa. Suara dan musik dibuat langsung oleh script.js dan suara.js, jadi tidak ada berkas audio.
 const ASET_INTI = [
   'index.html',
   'style.css',
   'pwa.css',
   'latihan.css',
   'keterbacaan.css',
+  'suara.css',
   'huruf.js',
   'nilai.js',
+  'suara.js',
   'pwa.js',
   'latihan.js',
   'aktivitas.js',

@@ -36,11 +36,6 @@
       }
     }
 
-    toggleMute() {
-      this.isMuted = !this.isMuted;
-      return this.isMuted;
-    }
-
     playTone(freq, type = 'sine', duration = 0.15, gainVal = 0.1) {
       if (this.isMuted) return;
       this.init();
@@ -114,6 +109,12 @@
   }
 
   const sfx = new SoundEffects();
+
+  // Saklar musik dan efek suara ada di panel Suara (suara.js)
+  const Suara = window.PecahanSuara;
+  const aturEfek = () => { sfx.isMuted = !Suara.efekHidup(); };
+  window.addEventListener('pecahan:suara', aturEfek);
+  aturEfek();
 
   // -------------------------------------------------------------
   // 2. CANVAS CONFETTI PARTICLE SYSTEM
@@ -848,42 +849,6 @@
   document.querySelectorAll('.btnBackToMain').forEach((btn) => {
     btn.addEventListener('click', () => switchScreen('mainMenu'));
   });
-
-  // Sound toggle button
-  const btnToggleSound = document.getElementById('btnToggleSound');
-  const btnMenuAudioToggle = document.getElementById('btnMenuAudioToggle');
-  const menuAudioIcon = document.getElementById('menuAudioIcon');
-
-  function syncAudioUI(muted) {
-    if (btnToggleSound) {
-      btnToggleSound.classList.toggle('muted', muted);
-      btnToggleSound.innerHTML = muted
-        ? '<i class="fa-solid fa-volume-xmark"></i>'
-        : '<i class="fa-solid fa-volume-high"></i>';
-    }
-    if (btnMenuAudioToggle) {
-      btnMenuAudioToggle.classList.toggle('muted', muted);
-    }
-    if (menuAudioIcon) {
-      menuAudioIcon.className = muted
-        ? 'fa-solid fa-volume-xmark'
-        : 'fa-solid fa-volume-high';
-    }
-  }
-
-  if (btnToggleSound) {
-    btnToggleSound.addEventListener('click', () => {
-      const muted = sfx.toggleMute();
-      syncAudioUI(muted);
-    });
-  }
-
-  if (btnMenuAudioToggle) {
-    btnMenuAudioToggle.addEventListener('click', () => {
-      const muted = sfx.toggleMute();
-      syncAudioUI(muted);
-    });
-  }
 
   // Quick Logout button in header
   const btnQuickLogout = document.getElementById('btnQuickLogout');
@@ -2121,18 +2086,6 @@
     }
   }
 
-  const btnHubSoundToggle = document.getElementById('btnHubSoundToggle');
-  if (btnHubSoundToggle) {
-    btnHubSoundToggle.addEventListener('click', () => {
-      const muted = sfx.toggleMute();
-      const icon = btnHubSoundToggle.querySelector('i');
-      if (icon) {
-        icon.className = muted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
-      }
-      if (!muted) sfx.pop();
-    });
-  }
-
   const btnHubBackHome = document.getElementById('btnHubBackHome');
   if (btnHubBackHome) {
     btnHubBackHome.addEventListener('click', () => {
@@ -3363,8 +3316,18 @@
     quizTimeRemainingEl.parentElement.style.background = '#fee2e2';
     quizTimeRemainingEl.parentElement.style.color = '#dc2626';
 
+    const kotakWaktu = quizTimeRemainingEl.parentElement;
+    kotakWaktu.classList.remove('jeda');
     if (!quizTimeLimit) return;
+
+    let bacaanPertama = 0; // waktu berhenti selama soal dibacakan, hanya untuk bacaan pertama
     quizTimerInterval = setInterval(() => {
+      const bacaan = Suara.bacaan();
+      bacaanPertama = bacaanPertama || bacaan;
+      const jeda = bacaan > 0 && bacaan === bacaanPertama;
+      kotakWaktu.classList.toggle('jeda', jeda);
+      if (jeda) return;
+
       quizSecondsLeft--;
       quizTimeRemainingEl.textContent = quizSecondsLeft;
 
@@ -3387,7 +3350,9 @@
   // -1 berarti waktu habis sebelum memilih.
   function submitQuizAnswer(chosenIdx, qData, alasanIdx = -1) {
     isAnswerSubmitted = true;
+    Suara.berhenti();
     if (quizTimerInterval) clearInterval(quizTimerInterval);
+    quizTimeRemainingEl.parentElement.classList.remove('jeda');
 
     const { alasan } = qData;
     const jawabanBenar = chosenIdx === qData.correct;

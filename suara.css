@@ -1,0 +1,121 @@
+/* Tombol 🔊 (pembaca), panel Suara, dan pesan suara. Dimuat setelah keterbacaan.css. */
+
+.btn-dengar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 2px solid #1d4ed8;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1d4ed8;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.btn-dengar::before { content: '\f028'; font-family: 'Font Awesome 6 Free'; font-weight: 900; }
+.btn-dengar::after { content: 'Dengarkan'; }
+.btn-dengar.membaca { background: #1d4ed8; color: #ffffff; }
+.btn-dengar.membaca::before { content: '\f04d'; }
+.btn-dengar.membaca::after { content: 'Berhenti'; }
+.btn-dengar:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+/* Di judul Materi cukup ikonnya. */
+.btn-dengar.kecil {
+  flex: 0 0 auto;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin-left: 8px;
+  padding: 0;
+  vertical-align: middle;
+}
+.btn-dengar.kecil::after { content: none; }
+
+.question-box .btn-dengar { margin-top: 12px; }
+.alasan-box > .btn-dengar { margin-bottom: 12px; }
+.explanation-box > .btn-dengar { display: flex; margin: 12px 0; }
+
+.btn-option.sedang-dibaca,
+.btn-challenge.sedang-dibaca { outline: 4px solid #f59e0b; outline-offset: 1px; }
+.quiz-timer-box.jeda::after { content: ' ⏸'; }
+
+/* Contoh hitungan turun ke baris baru kalau hurufnya besar, tidak terpotong. */
+@media (max-width: 768px) {
+  .calc-step-box { flex-wrap: wrap; }
+  .calc-step-box > span { white-space: nowrap; }
+}
+
+/* ── Panel Suara ── */
+.suara-panel {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  z-index: 1002;
+  width: min(320px, calc(100vw - 32px));
+  padding: 16px;
+  border: 3px solid #bfdbfe;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.3);
+}
+.suara-panel.hidden,
+.suara-pesan.hidden { display: none; }
+.suara-atas { display: flex; align-items: center; justify-content: space-between; }
+.suara-atas h3 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; }
+.suara-atas button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.suara-saklar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.suara-saklar > span:nth-child(2) { flex: 1; }
+.saklar-teks { padding: 4px 12px; border-radius: 999px; background: #475569; color: #ffffff; font-size: 0.95rem; }
+.suara-saklar[aria-checked="true"] { border-color: #15803d; background: #f0fdf4; }
+.suara-saklar[aria-checked="true"] .saklar-teks { background: #15803d; }
+
+.suara-pesan {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  z-index: 1003;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  transform: translateX(-50%);
+}

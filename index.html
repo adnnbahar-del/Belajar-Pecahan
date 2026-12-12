@@ -22,17 +22,29 @@
   <link rel="stylesheet" href="pwa.css">
   <link rel="stylesheet" href="latihan.css">
   <link rel="stylesheet" href="keterbacaan.css">
+  <link rel="stylesheet" href="suara.css">
   <script src="huruf.js"></script>
 </head>
 <body>
 
   <!-- Floating Audio Controller & Sound Effects Toggle -->
   <div class="audio-control-bar">
-    <button id="btnToggleSound" class="audio-btn" title="Nyalakan/Matikan Suara" aria-label="Toggle Sound">
+    <button type="button" id="btnToggleSound" class="audio-btn" title="Atur suara dan musik" aria-label="Atur suara dan musik">
       <i class="fa-solid fa-volume-high"></i>
     </button>
     <button type="button" class="audio-btn btn-huruf" title="Perbesar huruf">A+</button>
   </div>
+
+  <!-- Panel Suara dan pesan suara (diatur suara.js) -->
+  <div id="suaraPanel" class="suara-panel hidden" role="dialog" aria-labelledby="suaraJudul">
+    <div class="suara-atas">
+      <h3 id="suaraJudul">Suara</h3>
+      <button type="button" id="btnTutupSuara" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <button type="button" class="suara-saklar" role="switch" data-suara="musik"><span aria-hidden="true">🎵</span><span>Musik latar</span><span class="saklar-teks"></span></button>
+    <button type="button" class="suara-saklar" role="switch" data-suara="efek"><span aria-hidden="true">🔔</span><span>Efek suara</span><span class="saklar-teks"></span></button>
+  </div>
+  <div id="suaraPesan" class="suara-pesan hidden" role="status"></div>
 
   <!-- Indikator koneksi (diisi pwa.js) -->
   <div id="netStatus" class="net-status" role="status"></div>
@@ -518,7 +530,7 @@
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
           </button>
           <button type="button" class="btn-audio-circle btn-huruf" title="Perbesar huruf">A+</button>
-          <button id="btnMenuAudioToggle" class="btn-audio-circle" title="Nyalakan/Matikan Suara" aria-label="Toggle Suara">
+          <button type="button" id="btnMenuAudioToggle" class="btn-audio-circle" title="Atur suara dan musik" aria-label="Atur suara dan musik">
             <i class="fa-solid fa-volume-high" id="menuAudioIcon"></i>
           </button>
         </div>
@@ -1724,6 +1736,7 @@
           <div class="question-tag" id="latihanTingkat"></div>
           <h3 class="question-text" id="latihanTanya"></h3>
           <div class="latihan-gambar" id="latihanGambar"></div>
+          <button type="button" class="btn-dengar" data-baca="#latihanTanya, #latihanOpsi"></button>
         </div>
         <div class="answer-options-grid" id="latihanOpsi"></div>
         <div class="explanation-box hidden" id="latihanUmpan" role="status"></div>
@@ -1757,7 +1770,7 @@
             <button class="btn-back btnBackToMain hub-pill-btn" title="Kembali ke Menu Utama" id="btnBackToMainFromHub">
               <i class="fa-solid fa-house"></i> <span>Beranda</span>
             </button>
-            <button class="hub-pill-btn hub-btn-sound" id="btnHubSoundToggle" title="Nyalakan/Matikan Suara">
+            <button class="hub-pill-btn hub-btn-sound" id="btnHubSoundToggle" title="Atur suara dan musik">
               <i class="fa-solid fa-volume-high" id="hubSoundIcon"></i> <span>Suara</span>
             </button>
           </div>
@@ -2850,7 +2863,7 @@
                 </div>
 
                 <h3 class="quiz-headline-3d">Tantangan <span class="teks-jumlah-soal">13</span> Soal Pecahan</h3>
-                <p class="quiz-subdesc">Jawablah 10 pertanyaan pilihan ganda seputar konsep pecahan, perbandingan, dan operasi hitung sederhana.</p>
+                <p class="quiz-subdesc">Jawablah <span class="teks-jumlah-soal">13</span> pertanyaan pilihan ganda seputar konsep pecahan, perbandingan, dan operasi hitung sederhana.</p>
                 
                 <div class="quiz-rules-list cute-rules-pill">
                   <div class="q-rule-item">
@@ -2859,7 +2872,7 @@
                   </div>
                   <div class="q-rule-item">
                     <span class="rule-icon-badge badge-gold"><i class="fa-solid fa-star"></i></span>
-                    <span class="rule-txt"><strong>Poin:</strong> 10 poin per jawaban benar (Maks 100)</span>
+                    <span class="rule-txt"><strong>Nilai:</strong> Semua jawaban benar = 100</span>
                   </div>
                   <div class="q-rule-item">
                     <span class="rule-icon-badge badge-green"><i class="fa-solid fa-clipboard-check"></i></span>
@@ -2946,6 +2959,7 @@
             
             <!-- Optional Visual Media for Question (e.g. Pizza SVG / Image) -->
             <div id="questionVisualBox" class="q-visual-box hidden"></div>
+            <button type="button" class="btn-dengar" data-baca="#questionText, #answerOptionsGrid"></button>
           </div>
 
           <!-- Answer Options (4 buttons) -->
@@ -2956,6 +2970,7 @@
           <!-- Tingkat 2: alasan (soal dua tingkat) -->
           <div id="alasanBox" class="alasan-box hidden">
             <h4>🤔 Mengapa? Pilih alasanmu.</h4>
+            <button type="button" class="btn-dengar" data-baca="#alasanBox"></button>
             <div class="answer-options-grid alasan-grid" id="alasanGrid"></div>
           </div>
 
@@ -2966,6 +2981,7 @@
             </div>
             <div id="pesanKhusus"></div>
             <p class="exp-text" id="expText">Pembahasan lengkap mengenai pertanyaan ini...</p>
+            <button type="button" class="btn-dengar" data-baca="#explanationBox"></button>
             <button class="btn btn-primary btn-bounce" id="btnNextQuestion">
               Lanjut ke Soal Berikutnya <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -3096,7 +3112,8 @@
             <li>Klik tombol ungu <b>PETUNJUK</b> di Menu Utama untuk membuka halaman panduan ini.</li>
             <li>Pelajari fungsi setiap tombol, aturan permainan, dan alur penggunaan media belajar.</li>
             <li>Gunakan tombol <b>← Menu Utama</b> di pojok kiri atas untuk kembali ke halaman utama kapan saja.</li>
-            <li>Tombol <b>🔊 Suara</b> di pojok layar dapat dinyalakan/dimatikan sesuai kenyamanan belajar kamu.</li>
+            <li>Tombol <b>🔊 Dengarkan</b> di Materi, Latihan, dan Kuis membacakan tulisannya. Ketuk lagi untuk berhenti.</li>
+            <li>Tombol suara di pojok layar untuk menghidupkan atau mematikan <b>musik latar</b> dan <b>efek suara</b>.</li>
           </ul>
         </div>
 
@@ -3556,6 +3573,7 @@
   </div>
 
   <script src="nilai.js"></script>
+  <script src="suara.js"></script>
   <script src="pwa.js"></script>
   <script src="latihan.js"></script>
   <script src="aktivitas.js"></script>

@@ -377,6 +377,7 @@
            <button type="button" class="btn btn-primary" data-aksi="mirip"><i class="fa-solid fa-rotate-right"></i> Coba Soal Mirip</button>
            <button type="button" class="btn btn-outline" data-aksi="lanjut">Soal Lain</button>
          </div>`;
+    umpan.querySelector('.latihan-tombol').insertAdjacentHTML('beforebegin', '<button type="button" class="btn-dengar" data-baca="#latihanUmpan" aria-label="Dengarkan"></button>');
     umpan.classList.remove('hidden');
     umpan.querySelectorAll('[data-aksi]').forEach((b) => b.addEventListener('click', () => {
       alat.sfx.click();
