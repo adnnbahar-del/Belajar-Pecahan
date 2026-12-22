@@ -51,6 +51,7 @@ async function ensureAuth(preferHost = false) {
     await authGuru.authStateReady().catch(() => {});
   }
   if (preferHost && authGuru.currentUser) {
+    await authGuru.currentUser.getIdToken().catch(() => {});
     aktifDb = rtdbGuru;
     aktifUid = authGuru.currentUser.uid;
     return { db: aktifDb, uid: aktifUid };
@@ -68,9 +69,21 @@ async function ensureAuth(preferHost = false) {
       throw galat('Gagal terhubung ke Firebase. Periksa internet, lalu coba lagi.');
     }
   }
+  await auth.currentUser.getIdToken().catch(() => {});
   aktifDb = rtdb;
   aktifUid = auth.currentUser.uid;
   return { db: aktifDb, uid: aktifUid };
+}
+
+function logRtdbError(aksi, path, data, uid, err) {
+  console.error('[Turnamen RTDB] Ditolak/Gagal:', {
+    aksi,
+    path,
+    data,
+    uid,
+    code: err && err.code,
+    message: err && err.message
+  });
 }
 
 async function buatRuangan({ level, durationMin }) {
@@ -78,8 +91,15 @@ async function buatRuangan({ level, durationMin }) {
   let code = '';
   for (let i = 0; i < 8; i++) {
     const candidate = String(1000 + Math.floor(Math.random() * 9000));
-    const snap = await get(ref(db, `rooms/${candidate}/meta`));
-    if (!snap.exists() || snap.val()?.status === 'finished') {
+    const checkPath = `rooms/${candidate}/meta`;
+    let snap;
+    try {
+      snap = await get(ref(db, checkPath));
+    } catch (e) {
+      logRtdbError('cek_ruangan', checkPath, null, uid, e);
+      throw e;
+    }
+    if (!snap.exists()) {
       code = candidate;
       break;
     }
@@ -95,7 +115,13 @@ async function buatRuangan({ level, durationMin }) {
     createdAt: serverTimestamp()
   };
 
-  await set(ref(db, `rooms/${code}`), { meta });
+  const metaPath = `rooms/${code}/meta`;
+  try {
+    await set(ref(db, metaPath), meta);
+  } catch (e) {
+    logRtdbError('buat_ruangan', metaPath, meta, uid, e);
+    throw e;
+  }
   simpanSesiLokal({ role: 'host', code, uid });
   return { code, uid, meta };
 }
@@ -144,7 +170,13 @@ async function gabungRuangan({ code, name }) {
     updatedAt: serverTimestamp()
   };
 
-  await set(ref(db, `rooms/${cleanCode}/players/${uid}`), playerData);
+  const playerPath = `rooms/${cleanCode}/players/${uid}`;
+  try {
+    await set(ref(db, playerPath), playerData);
+  } catch (e) {
+    logRtdbError('gabung_ruangan', playerPath, playerData, uid, e);
+    throw e;
+  }
   simpanSesiLokal({ role: 'player', code: cleanCode, uid, name: cleanName });
   return { code: cleanCode, uid, meta, player: playerData, reconnected: false };
 }
@@ -184,43 +216,62 @@ async function cekSesiAktif() {
 }
 
 async function mulaiRuangan(code) {
-  const { db } = await ensureAuth(true);
-  await update(ref(db, `rooms/${code}/meta`), {
-    status: 'playing',
-    startedAt: serverTimestamp()
-  });
+  const { db, uid } = await ensureAuth(true);
+  const path = `rooms/${code}/meta`;
+  const patch = { status: 'playing', startedAt: serverTimestamp() };
+  try {
+    await update(ref(db, path), patch);
+  } catch (e) {
+    logRtdbError('mulai_ruangan', path, patch, uid, e);
+    throw e;
+  }
 }
 
 async function akhiriRuangan(code) {
-  const { db } = await ensureAuth(true);
-  await update(ref(db, `rooms/${code}/meta`), {
-    status: 'finished'
-  });
+  const { db, uid } = await ensureAuth(true);
+  const path = `rooms/${code}/meta`;
+  const patch = { status: 'finished' };
+  try {
+    await update(ref(db, path), patch);
+  } catch (e) {
+    logRtdbError('akhiri_ruangan', path, patch, uid, e);
+    throw e;
+  }
 }
 
 async function kirimProgres(code, uid, patch) {
   const db = aktifDb || rtdb;
   const targetUid = uid || aktifUid || (auth.currentUser && auth.currentUser.uid);
+  const payload = { ...patch, updatedAt: serverTimestamp() };
   if (!targetUid) {
     const res = await ensureAuth(false);
-    return update(ref(res.db, `rooms/${code}/players/${res.uid}`), {
-      ...patch,
-      updatedAt: serverTimestamp()
+    const path = `rooms/${code}/players/${res.uid}`;
+    return update(ref(res.db, path), payload).catch((e) => {
+      logRtdbError('kirim_progres', path, payload, res.uid, e);
+      throw e;
     });
   }
-  return update(ref(db, `rooms/${code}/players/${targetUid}`), {
-    ...patch,
-    updatedAt: serverTimestamp()
+  const path = `rooms/${code}/players/${targetUid}`;
+  return update(ref(db, path), payload).catch((e) => {
+    logRtdbError('kirim_progres', path, payload, targetUid, e);
+    throw e;
   });
 }
 
 async function klaimFinis(code) {
-  const { db } = await ensureAuth(false);
-  const res = await runTransaction(ref(db, `rooms/${code}/finishCounter`), (cur) => {
-    const n = Number(cur) || 0;
-    return n >= 10 ? 10 : n + 1;
-  });
-  return Number(res.snapshot.val()) || 1;
+  const { db, uid } = await ensureAuth(false);
+  const path = `rooms/${code}/finishCounter`;
+  try {
+    const res = await runTransaction(ref(db, path), (cur) => {
+      const n = Number(cur) || 0;
+      if (n >= 10) return;
+      return n + 1;
+    });
+    return Number(res.snapshot.val()) || 1;
+  } catch (e) {
+    logRtdbError('klaim_finis', path, null, uid, e);
+    throw e;
+  }
 }
 
 function lepasRuangan() {
