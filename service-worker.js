@@ -5,7 +5,7 @@
  * (misalnya v7 -> v8). Tanpa itu, HP siswa tetap memakai versi lama.
  */
 const CACHE_PREFIX = 'pecahan-';
-const CACHE_NAME = CACHE_PREFIX + 'v10';
+const CACHE_NAME = CACHE_PREFIX + 'v11';
 
 // Semua berkas yang dibutuhkan siswa. Suara dan musik dibuat langsung oleh script.js dan suara.js, jadi tidak ada berkas audio.
 const ASET_INTI = [

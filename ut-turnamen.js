@@ -208,11 +208,17 @@ async function cekSesiAktif() {
 }
 
 async function mulaiRuangan(code) {
+  const cleanCode = String(code || '').trim();
+  if (!/^\d{4}$/.test(cleanCode)) {
+    throw new Error(`Kode ruangan tidak valid (${cleanCode || 'kosong'}).`);
+  }
   const { db, uid } = await ensureAuth();
-  const path = `rooms/${code}/meta`;
+  const path = `rooms/${cleanCode}/meta`;
   const patch = { status: 'playing', startedAt: serverTimestamp() };
   try {
     await update(ref(db, path), patch);
+    const snap = await get(ref(db, `rooms/${cleanCode}`));
+    return snap.exists() ? snap.val() : null;
   } catch (e) {
     logRtdbError('mulai_ruangan', path, patch, uid, e);
     throw e;

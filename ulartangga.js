@@ -955,6 +955,10 @@
       },
       onOffset: (offset) => {
         hp.offsetMs = offset;
+      },
+      onError: (err) => {
+        console.error('[Turnamen] Listener ruangan error:', err);
+        setStatus('⚠️', `Gangguan sinkronisasi: ${escapeText((err && (err.message || err.code)) || 'tidak diketahui')}`, 'snake');
       }
     });
   }
@@ -1028,6 +1032,7 @@
     state.rolling = false;
     state.waitingAnswer = false;
     state.waitingContinue = false;
+    state.remainingSec = hp.durationMin * 60;
     state.players = playerList.map((p) => ({
       ...p,
       queues: p.uid === hp.uid ? hp.myQueues : { mudah: [], sedang: [], sulit: [] },
@@ -1751,11 +1756,17 @@
       const btn = el('btnUtHostStart');
       if (btn) btn.disabled = true;
       try {
+        if (!hp.code) throw new Error('Kode ruangan tidak ditemukan.');
         deps.sfx.celebrate();
-        await window.PecahanTurnamen.mulaiRuangan(hp.code);
+        const roomAfter = await window.PecahanTurnamen.mulaiRuangan(hp.code);
+        if (!hp.arenaBuilt && roomAfter && roomAfter.meta && roomAfter.meta.status === 'playing') {
+          renderTournamentFromRoom(roomAfter);
+        }
       } catch (e) {
+        console.error('[Turnamen] Gagal memulai turnamen:', e);
         if (btn) btn.disabled = false;
-        alert('Gagal memulai turnamen. Periksa koneksi internet.');
+        const detail = (e && (e.pesan || e.message || e.code)) || 'Kesalahan tidak diketahui';
+        alert(`Gagal memulai turnamen: ${detail}`);
       }
     });
 
