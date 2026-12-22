@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="pwa.css">
   <link rel="stylesheet" href="latihan.css">
   <link rel="stylesheet" href="keterbacaan.css">
+  <link rel="stylesheet" href="ulartangga.css">
   <link rel="stylesheet" href="suara.css">
   <script src="huruf.js"></script>
 </head>
@@ -1941,8 +1942,8 @@
               
               <div class="game-card-tags">
                 <span class="g-tag"><i class="fa-solid fa-dice"></i> Dadu 3D</span>
-                <span class="g-tag"><i class="fa-solid fa-shapes"></i> Kotak 1–30</span>
-                <span class="g-tag"><i class="fa-solid fa-star"></i> Bintang &amp; Skor</span>
+                <span class="g-tag"><i class="fa-solid fa-shapes"></i> Petak 1–100</span>
+                <span class="g-tag"><i class="fa-solid fa-users"></i> 1–10 Pemain</span>
               </div>
             </div>
 
@@ -2128,7 +2129,7 @@
     </div>
 
     <!-- ─────────────────────────────────────────────────────────── -->
-    <!-- 4.B SUBVIEW GAME 1: ULAR TANGGA PECAHAN                     -->
+    <!-- 4.B SUBVIEW GAME 1: ULAR TANGGA PECAHAN (100 PETAK)         -->
     <!-- ─────────────────────────────────────────────────────────── -->
     <div id="gameViewUlarTangga" class="game-subview" style="display:none;">
       <div class="ut-wrapper">
@@ -2147,82 +2148,190 @@
             <div class="ut-title-emoji">🐍</div>
             <div>
               <h2 class="ut-main-title">ULAR TANGGA PECAHAN</h2>
-              <p class="ut-subtitle">Belajar Sambil Bermain, Pecahan Jadi Mudah!</p>
+              <p class="ut-subtitle">Papan 100 Petak • Bermain &amp; Belajar Pecahan!</p>
             </div>
             <div class="ut-title-emoji">🪜</div>
           </div>
-          <button class="ut-btn-reset" id="btnUtReset" title="Mulai Ulang">
+          <button class="ut-btn-reset" id="btnUtReset" title="Pengaturan &amp; Ulang">
             <i class="fa-solid fa-rotate-right"></i> Ulang
           </button>
         </header>
 
         <div class="level-bar" data-game="ut"></div>
 
-        <!-- ── SCORE BAR ── -->
-        <div class="ut-scorebar">
-          <div class="ut-stat-chip chip-pos">
-            <span class="chip-icon">📍</span>
-            <span class="chip-label">Posisi</span>
-            <strong id="utPosition">START</strong>
-          </div>
-          <div class="ut-stat-chip chip-score">
-            <span class="chip-icon">⭐</span>
-            <span class="chip-label">Skor</span>
-            <strong id="utScore">0</strong>
-          </div>
-          <div class="ut-stat-chip chip-qa">
-            <span class="chip-icon">✅</span>
-            <span class="chip-label">Benar</span>
-            <strong id="utQAnswered">0</strong>
-          </div>
-          <div class="ut-stat-chip chip-dice">
-            <span class="chip-icon">🎲</span>
-            <span class="chip-label">Giliran</span>
-            <strong id="utTurn">1</strong>
+        <!-- ── LAYAR PILIH MODE & PEMAIN ── -->
+        <div id="utSetupScreen" class="ut-setup-wrap">
+          <div class="ut-mode-grid">
+            <!-- Mode A: Layar Bersama (PID) -->
+            <section class="ut-setup-card" aria-labelledby="utModePidTitle">
+              <span class="ut-mode-badge"><i class="fa-solid fa-tv"></i> MODE A • LAYAR BERSAMA (PID)</span>
+              <h3 class="ut-setup-title" id="utModePidTitle">Main Bersama 1–10 Pemain</h3>
+              <p class="ut-setup-desc">Pemain bergiliran melempar dadu di satu layar. Berhenti di petak <strong>?</strong> untuk menjawab soal pecahan dan maju 3 petak!</p>
+
+              <div class="ut-setup-block">
+                <span class="ut-setup-label">Jumlah Pemain (1–10):</span>
+                <div class="ut-pill-row" id="utPlayerCountPills"></div>
+              </div>
+
+              <div class="ut-setup-block">
+                <span class="ut-setup-label">Nama &amp; Pion Pemain:</span>
+                <div class="ut-player-inputs" id="utPlayerInputs"></div>
+              </div>
+
+              <div class="ut-setup-block">
+                <span class="ut-setup-label">Durasi Permainan (Guru):</span>
+                <div class="ut-pill-row" id="utDurationPills"></div>
+              </div>
+
+              <button type="button" class="ut-btn-start-pid" id="btnStartPidGame">
+                <i class="fa-solid fa-play"></i> MULAI PERMAINAN!
+              </button>
+            </section>
+
+            <!-- Mode B: Turnamen HP (Sinkronisasi Firebase RTDB) -->
+            <section class="ut-setup-card ut-mode-hp-card" aria-labelledby="utModeHpTitle">
+              <span class="ut-mode-badge badge-hp"><i class="fa-solid fa-mobile-screen-button"></i> MODE B • TURNAMEN HP</span>
+              <h3 class="ut-setup-title" id="utModeHpTitle">Turnamen Serentak di HP</h3>
+              <p class="ut-setup-desc">Guru membuat ruangan kode 4 angka. Siswa (1–10) masuk dari HP masing-masing dan bermain bersamaan.</p>
+
+              <!-- Tombol Lanjutkan bila ada sesi turnamen aktif -->
+              <div id="utResumeBanner" class="ut-resume-banner hidden">
+                <div>
+                  <strong>Sesi Turnamen Tersimpan</strong>
+                  <small id="utResumeText">Ruangan 0000</small>
+                </div>
+                <button type="button" class="ut-btn-resume" id="btnUtResumeRoom">
+                  <i class="fa-solid fa-rotate"></i> Lanjutkan
+                </button>
+              </div>
+
+              <!-- Tab Peran: Siswa Gabung vs Guru Buat Ruangan -->
+              <div class="ut-role-tabs" role="tablist" aria-label="Pilih peran Turnamen HP">
+                <button type="button" class="ut-role-tab active" data-hp-tab="siswa" role="tab" aria-selected="true">
+                  <i class="fa-solid fa-user-graduate"></i> Siswa (Gabung)
+                </button>
+                <button type="button" class="ut-role-tab" data-hp-tab="guru" role="tab" aria-selected="false">
+                  <i class="fa-solid fa-chalkboard-user"></i> Guru (Buat Ruangan)
+                </button>
+              </div>
+
+              <!-- Panel Siswa Gabung -->
+              <div id="utHpPanelSiswa" class="ut-hp-panel">
+                <div class="ut-setup-block">
+                  <label for="utJoinCodeInput" class="ut-setup-label">Kode Ruangan (4 Angka):</label>
+                  <input type="text" id="utJoinCodeInput" class="ut-code-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1234" autocomplete="off">
+                </div>
+                <div class="ut-setup-block">
+                  <label for="utJoinNameInput" class="ut-setup-label">Nama Panggilan:</label>
+                  <input type="text" id="utJoinNameInput" class="ut-nick-input" maxlength="20" placeholder="Contoh: Budi" autocomplete="off">
+                </div>
+                <button type="button" class="ut-btn-start-hp" id="btnUtJoinRoom">
+                  <i class="fa-solid fa-right-to-bracket"></i> GABUNG RUANGAN
+                </button>
+              </div>
+
+              <!-- Panel Guru Buat Ruangan -->
+              <div id="utHpPanelGuru" class="ut-hp-panel hidden">
+                <div class="ut-setup-block">
+                  <span class="ut-setup-label">Durasi Turnamen:</span>
+                  <div class="ut-pill-row" id="utHpDurationPills"></div>
+                </div>
+                <p class="ut-hp-hint">Tingkat soal mengikuti tombol <strong>Mudah / Sedang / Sulit</strong> di atas.</p>
+                <button type="button" class="ut-btn-start-hp btn-create-room" id="btnUtCreateRoom">
+                  <i class="fa-solid fa-plus"></i> BUAT RUANGAN (4 ANGKA)
+                </button>
+              </div>
+
+              <div id="utHpAlert" class="ut-hp-alert hidden" role="alert"></div>
+            </section>
           </div>
         </div>
 
-        <!-- ── MAIN GAME AREA ── -->
-        <div class="ut-game-area">
-
-          <!-- LEFT: BOARD -->
-          <div class="ut-board-wrapper">
-            <!-- Board frame decoration -->
-            <div class="ut-board-frame">
-              <div class="ut-board-container" id="utBoardContainer">
-                <!-- SVG Overlay: Snakes & Ladders drawn here by JS -->
-                <svg class="ut-svg-overlay" id="utSvgOverlay"
-                     viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg"
-                     preserveAspectRatio="xMidYMid meet"></svg>
-                <!-- Board Grid: 30 cells generated by JS -->
-                <div class="ut-board-grid" id="utBoardGrid"></div>
-                <!-- Pion (player token) -->
-                <div class="ut-pion" id="utPion">
-                  <div class="pion-body">🚀</div>
-                  <div class="pion-shadow"></div>
-                </div>
+        <!-- ── RUANG TUNGGU TURNAMEN HP (SEBELUM GURU TEKAN MULAI) ── -->
+        <div id="utRoomLobby" class="ut-lobby-wrap hidden">
+          <div class="ut-lobby-card">
+            <div class="ut-lobby-top">
+              <div>
+                <span class="ut-mode-badge badge-hp"><i class="fa-solid fa-tower-broadcast"></i> RUANG TURNAMEN HP</span>
+                <h3 class="ut-setup-title" id="utLobbyRoleTitle">Menunggu Pemain Bergabung...</h3>
+                <p class="ut-setup-desc" id="utLobbySub">Bagikan kode 4 angka ini kepada siswa (maksimal 10 pemain).</p>
+              </div>
+              <div class="ut-room-code-box">
+                <span>KODE RUANGAN</span>
+                <strong id="utLobbyCode">0000</strong>
               </div>
             </div>
 
-            <!-- Board bottom label -->
+            <div class="ut-lobby-meta-row">
+              <span class="ut-topic-pill" id="utLobbyLevelPill">Tingkat: Mudah</span>
+              <span class="ut-topic-pill" id="utLobbyDurationPill">Durasi: 20 Menit</span>
+              <span class="ut-conn-pill" id="utLobbyConnPill">🟢 Terhubung</span>
+            </div>
+
+            <div class="ut-lobby-players-box">
+              <div class="ut-players-head">
+                <span>👥 Peserta Masuk (<strong id="utLobbyCount">0</strong>/10)</span>
+                <small id="utLobbyMyBadge"></small>
+              </div>
+              <div class="ut-lobby-players-grid" id="utLobbyPlayersGrid"></div>
+            </div>
+
+            <div class="ut-lobby-actions">
+              <button type="button" class="ut-btn-secondary" id="btnUtLeaveLobby">
+                <i class="fa-solid fa-arrow-left"></i> Keluar Ruangan
+              </button>
+              <button type="button" class="ut-btn-start-pid hidden" id="btnUtHostStart">
+                <i class="fa-solid fa-play"></i> MULAI TURNAMEN!
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ARENA BERMAIN 100 PETAK ── -->
+        <div id="utArenaScreen" class="ut-arena-layout hidden">
+          <!-- KOLOM PAPAN -->
+          <div class="ut-board-col">
+            <div class="ut-board-frame-100">
+              <div class="ut-board-100" id="utBoardContainer">
+                <div class="ut-grid-100" id="utBoardGrid"></div>
+                <svg class="ut-svg-100" id="utSvgOverlay" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+                <div class="ut-tokens-layer" id="utTokensLayer"></div>
+              </div>
+            </div>
             <div class="ut-board-legend-row">
               <span class="ut-legend-item"><span class="legend-snake">🐍</span> Ular → Turun</span>
               <span class="ut-legend-item"><span class="legend-ladder">🪜</span> Tangga → Naik</span>
-              <span class="ut-legend-item"><span class="legend-q">❓</span> Ada Soal</span>
+              <span class="ut-legend-item"><span class="legend-q">❓</span> Soal (+10 skor &amp; +3 petak)</span>
             </div>
           </div>
 
-          <!-- RIGHT: CONTROLS PANEL -->
-          <div class="ut-controls-panel">
-
-            <!-- Status message box -->
-            <div class="ut-status-box" id="utStatusBox">
-              <div class="status-icon" id="utStatusIcon">🎮</div>
-              <p id="utStatusMsg">Tekan <strong>LEMPAR DADU</strong> untuk memulai petualangan belajarmu!</p>
+          <!-- KOLOM KONTROL & SKOR -->
+          <aside class="ut-side-panel">
+            <div class="ut-turn-banner" id="utTurnBanner">
+              <div class="ut-turn-player">
+                <div class="ut-turn-badge" id="utTurnBadge">1</div>
+                <div class="ut-turn-text-wrap">
+                  <strong class="ut-turn-label" id="utTurnLabel">Giliran: Pemain 1</strong>
+                  <span class="ut-turn-sub" id="utTurnSub">Posisi: START • Skor: 0</span>
+                </div>
+              </div>
+              <div class="ut-timer-chip" id="utTimerChip" title="Sisa Waktu">
+                <i class="fa-solid fa-clock"></i>
+                <span id="utTimerValue">20:00</span>
+              </div>
             </div>
 
-            <!-- Dice display -->
-            <div class="ut-dice-section">
+            <div class="ut-status-box" id="utStatusBox">
+              <div class="status-icon" id="utStatusIcon">🎲</div>
+              <p id="utStatusMsg">Tekan <strong>LEMPAR DADU</strong> untuk memulai!</p>
+            </div>
+
+            <div class="ut-conn-bar hidden" id="utArenaConnBar">
+              <span id="utArenaRoomTag">Turnamen • Kode 0000</span>
+              <span class="ut-conn-pill" id="utArenaConnPill">🟢 Terhubung</span>
+            </div>
+
+            <div class="ut-dice-row" id="utDiceRow">
               <div class="ut-dice-wrap">
                 <div class="ut-dice-3d" id="utDice">
                   <div class="dice-face face-front" id="utDiceFace">
@@ -2230,55 +2339,54 @@
                   </div>
                 </div>
               </div>
-              <div class="ut-dice-result">
-                <span class="dice-result-label">Hasil dadu:</span>
-                <span class="dice-result-value" id="utDiceValue">-</span>
+              <div class="ut-dice-action-col">
+                <div class="ut-dice-result">
+                  <span class="dice-result-label">Hasil dadu:</span>
+                  <span class="dice-result-value" id="utDiceValue">-</span>
+                </div>
+                <button type="button" class="ut-btn-roll" id="btnRollDice" aria-label="Lempar Dadu">
+                  <i class="fa-solid fa-dice"></i>
+                  <span>LEMPAR DADU!</span>
+                </button>
               </div>
             </div>
 
-            <!-- Roll Button -->
-            <button class="ut-btn-roll" id="btnRollDice" aria-label="Lempar Dadu">
-              <i class="fa-solid fa-dice"></i>
-              <span>LEMPAR DADU!</span>
-            </button>
-
-            <!-- Event log -->
-            <div class="ut-event-log" id="utEventLog">
-              <div class="log-entry log-start">🎬 Game dimulai! Semangat belajar!</div>
-            </div>
-
-            <!-- Fraction reference mini card -->
-            <div class="ut-fraction-ref-card">
-              <div class="frac-ref-title">💡 Ingat!</div>
-              <div class="frac-ref-items">
-                <div class="frac-ref-row">
-                  <svg viewBox="0 0 50 50" class="frac-ref-svg">
-                    <circle cx="25" cy="25" r="22" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
-                    <path d="M25,25 L25,3 A22,22 0 0,1 47,25 Z" fill="#f97316"/>
-                    <line x1="25" y1="3" x2="25" y2="47" stroke="#d97706" stroke-width="1.5"/>
-                    <line x1="3" y1="25" x2="47" y2="25" stroke="#d97706" stroke-width="1.5"/>
-                  </svg>
-                  <span>Pembilang = bagian yang diambil</span>
-                </div>
-                <div class="frac-ref-row">
-                  <div class="frac-ref-frac"><sup>3</sup>&frasl;<sub>4</sub></div>
-                  <span>Penyebut = jumlah bagian total</span>
-                </div>
+            <div class="ut-players-card">
+              <div class="ut-players-head">
+                <span>👥 Daftar Pemain</span>
+                <small>Finis: +50 / +30 / +20</small>
               </div>
+              <div class="ut-players-list" id="utPlayersList"></div>
             </div>
 
-          </div><!-- end controls -->
-        </div><!-- end game area -->
+            <div class="ut-event-log" id="utEventLog"></div>
+
+            <div class="ut-side-actions">
+              <button type="button" class="ut-btn-secondary" id="btnUtChangeSetup">
+                <i class="fa-solid fa-sliders"></i> Atur Pemain
+              </button>
+              <button type="button" class="ut-btn-secondary" id="btnUtFinishNow">
+                <i class="fa-solid fa-flag-checkered"></i> Selesai
+              </button>
+            </div>
+          </aside>
+        </div>
 
       </div><!-- end ut-wrapper -->
 
       <!-- ── QUESTION MODAL ── -->
-      <div id="utQuestionModal" class="ut-modal-overlay" style="display:none;" role="dialog" aria-modal="true">
+      <div id="utQuestionModal" class="ut-modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="utQuestionText">
         <div class="ut-modal-card">
-          <div class="ut-modal-badge">
-            <i class="fa-solid fa-circle-question"></i> SOAL PECAHAN
+          <div class="ut-modal-meta-row">
+            <div class="ut-modal-badge">
+              <i class="fa-solid fa-circle-question"></i> SOAL PECAHAN
+            </div>
+            <span class="ut-topic-pill" id="utQuestionTopic">Topik</span>
           </div>
-          <div class="ut-sq-num" id="utSqNum">Kotak 5</div>
+          <div class="ut-sq-num" id="utSqNum">Petak 2</div>
+          <div class="ut-question-top-tools">
+            <button type="button" class="btn-dengar" data-baca="#utQuestionText"></button>
+          </div>
           <div class="ut-question-text" id="utQuestionText">Pertanyaan akan muncul di sini...</div>
           <div class="ut-question-visual" id="utQuestionVisual"></div>
           <div class="ut-options-grid" id="utOptionsGrid"></div>
@@ -2291,34 +2399,35 @@
         <div class="ut-event-modal-card" id="utEventModalCard">
           <div class="ut-event-modal-emoji" id="utEventModalEmoji">🐍</div>
           <h3 class="ut-event-modal-title" id="utEventModalTitle">Kena Ular!</h3>
-          <p class="ut-event-modal-msg" id="utEventModalMsg">Kamu turun ke kotak 5. Jangan menyerah!</p>
-          <button class="ut-btn-continue" id="btnContinueAfterEvent">Lanjutkan <i class="fa-solid fa-arrow-right"></i></button>
+          <p class="ut-event-modal-msg" id="utEventModalMsg">Turun ke petak sebelumnya!</p>
+          <button type="button" class="ut-btn-continue" id="btnContinueAfterEvent">Lanjutkan <i class="fa-solid fa-arrow-right"></i></button>
         </div>
       </div>
 
-      <!-- ── WIN SCREEN ── -->
+      <!-- ── WIN SCREEN (PODIUM 3 BESAR & TABEL) ── -->
       <div id="utWinScreen" class="ut-win-overlay" style="display:none;">
-        <div class="ut-win-card">
+        <div class="ut-win-card ut-win-card-wide">
           <div class="ut-win-trophies">🏆✨🎊</div>
-          <h2 class="ut-win-title">SELAMAT!<br>KAMU MENANG!</h2>
-          <p class="ut-win-subtitle">Luar biasa! Kamu telah sampai di kotak 30!</p>
-          <div class="ut-win-stats">
-            <div class="ut-win-stat">
-              <span class="ws-icon">⭐</span>
-              <span class="ws-label">Skor Akhir</span>
-              <strong class="ws-val" id="utFinalScore">0</strong>
-            </div>
-            <div class="ut-win-stat">
-              <span class="ws-icon">✅</span>
-              <span class="ws-label">Soal Benar</span>
-              <strong class="ws-val" id="utFinalCorrect">0</strong>
-            </div>
-            <div class="ut-win-stat">
-              <span class="ws-icon">🎲</span>
-              <span class="ws-label">Total Giliran</span>
-              <strong class="ws-val" id="utFinalTurns">0</strong>
-            </div>
+          <h2 class="ut-win-title">PERMAINAN SELESAI!</h2>
+          <p class="ut-win-subtitle" id="utWinSubtitle">Selamat kepada para pemenang!</p>
+
+          <div class="ut-podium" id="utPodium"></div>
+
+          <div class="ut-result-table-wrap">
+            <table class="ut-result-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Pemain</th>
+                  <th>Skor</th>
+                  <th>Jawaban</th>
+                  <th>Posisi</th>
+                </tr>
+              </thead>
+              <tbody id="utResultTableBody"></tbody>
+            </table>
           </div>
+
           <div class="ut-win-star-row">
             <span class="win-star" id="ws1">⭐</span>
             <span class="win-star" id="ws2">⭐</span>
@@ -3084,7 +3193,7 @@
           <h3>3. Menu GAME (Arena 4 Permainan Edukatif)</h3>
           <ul>
             <li>Klik tombol oranye <b>GAME</b> di Menu Utama untuk masuk ke arena bermain sambil belajar.</li>
-            <li><b>🐍🪜 Ular Tangga Pecahan:</b> Lempar dadu 3D, jawab soal konversi pecahan untuk memanjat tangga, dan hindari ular licik menuju kotak 30.</li>
+            <li><b>🐍🪜 Ular Tangga Pecahan:</b> Lempar dadu 3D, jawab soal pecahan bersusun di petak <b>?</b>, panjat tangga, dan hindari ular menuju petak 100.</li>
             <li><b>🍕👨‍🍳 Koki Pizza:</b> Hias topping lezat pada irisan pizza sesuai nilai pecahan pesanan pembeli lapar.</li>
             <li><b>🎈🎯 Balon Senilai:</b> Asah ketangkasanmu mencari dan meletuskan balon pecahan yang senilai dengan target dalam 40 detik!</li>
             <li><b>⚖️🧠 Timbangan Pecahan:</b> Amati diagram visual dan tentukan relasi Lebih Besar (&gt;), Sama (=), atau Lebih Kecil (&lt;). Di <b>Urutkan</b>, geser kartu pecahan ke garis bilangan.</li>
@@ -3578,7 +3687,9 @@
   <script src="latihan.js"></script>
   <script src="aktivitas.js"></script>
   <script src="level.js"></script>
+  <script src="ulartangga.js"></script>
   <script src="script.js"></script>
   <script type="module" src="awan.js"></script>
+  <script type="module" src="ut-turnamen.js"></script>
 </body>
 </html>

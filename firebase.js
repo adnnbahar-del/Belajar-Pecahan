@@ -11,10 +11,12 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache
 } from './assets/firebase/firebase-firestore.js';
+import { getDatabase } from './assets/firebase/firebase-database.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyD2UjW97IZM6KSmT_7SWuRs9tRVF6-PCgY',
   authDomain: 'belajar-pecahan.firebaseapp.com',
+  databaseURL: 'https://belajar-pecahan-default-rtdb.asia-southeast1.firebasedatabase.app',
   projectId: 'belajar-pecahan',
   storageBucket: 'belajar-pecahan.firebasestorage.app',
   messagingSenderId: '997218223143',
@@ -30,9 +32,11 @@ export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistenc
 export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
 });
+export const rtdb = getDatabase(app);
 
 // Guru memakai sambungan terpisah. Kalau digabung, login guru di HP siswa akan menghapus sesi siswa
 // beserta nilai yang masih mengantre. Sesi dan nilai sekelas sengaja tidak disimpan di perangkat.
 const appGuru = initializeApp(firebaseConfig, 'guru');
 export const authGuru = initializeAuth(appGuru, { persistence: inMemoryPersistence });
 export const dbGuru = initializeFirestore(appGuru, { localCache: memoryLocalCache() });
+export const rtdbGuru = getDatabase(appGuru);

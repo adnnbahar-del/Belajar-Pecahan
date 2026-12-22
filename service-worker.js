@@ -5,7 +5,7 @@
  * (misalnya v7 -> v8). Tanpa itu, HP siswa tetap memakai versi lama.
  */
 const CACHE_PREFIX = 'pecahan-';
-const CACHE_NAME = CACHE_PREFIX + 'v7';
+const CACHE_NAME = CACHE_PREFIX + 'v9';
 
 // Semua berkas yang dibutuhkan siswa. Suara dan musik dibuat langsung oleh script.js dan suara.js, jadi tidak ada berkas audio.
 const ASET_INTI = [
@@ -14,6 +14,7 @@ const ASET_INTI = [
   'pwa.css',
   'latihan.css',
   'keterbacaan.css',
+  'ulartangga.css',
   'suara.css',
   'huruf.js',
   'nilai.js',
@@ -22,12 +23,16 @@ const ASET_INTI = [
   'latihan.js',
   'aktivitas.js',
   'level.js',
+  'ulartangga.js',
+  'ut-turnamen.js',
+  'soal-pecahan.json',
   'script.js',
   'awan.js',
   'firebase.js',
   'assets/firebase/firebase-app.js',
   'assets/firebase/firebase-auth.js',
   'assets/firebase/firebase-firestore.js',
+  'assets/firebase/firebase-database.js',
   'manifest.json',
   'assets/fonts/fonts.css',
   'assets/fonts/fredoka.woff2',
@@ -87,7 +92,7 @@ async function cacheFirst(request, url) {
 
   try {
     const response = await fetch(request);
-    if (response.status === 200) {
+    if (response.status === 200 && !(response.headers.get('Cache-Control') || '').includes('no-store')) {
       // Gagal menyimpan (mis. memori HP penuh) tidak boleh menggagalkan halaman.
       cache.put(request, response.clone()).catch(() => {});
     }

@@ -1,0 +1,842 @@
+[
+ {
+  "id": 1,
+  "tingkat": "Mudah",
+  "topik": "Penjumlahan",
+  "soal": "1/5 + 2/5 = ...",
+  "opsi": [
+   "3/5",
+   "2/5",
+   "3/10",
+   "4/5"
+  ],
+  "jawaban": "3/5",
+  "pembahasan": "Penyebut sama: 1 + 2 = 3, jadi 3/5."
+ },
+ {
+  "id": 2,
+  "tingkat": "Mudah",
+  "topik": "Penjumlahan",
+  "soal": "2/7 + 3/7 = ...",
+  "opsi": [
+   "6/7",
+   "1/7",
+   "5/7",
+   "5/14"
+  ],
+  "jawaban": "5/7",
+  "pembahasan": "Penyebut sama: 2 + 3 = 5, jadi 5/7."
+ },
+ {
+  "id": 3,
+  "tingkat": "Mudah",
+  "topik": "Penjumlahan",
+  "soal": "3/8 + 1/8 = ...",
+  "opsi": [
+   "3/8",
+   "1/4",
+   "1/2",
+   "5/8"
+  ],
+  "jawaban": "1/2",
+  "pembahasan": "3/8 + 1/8 = 4/8 = 1/2."
+ },
+ {
+  "id": 4,
+  "tingkat": "Mudah",
+  "topik": "Penjumlahan",
+  "soal": "4/9 + 2/9 = ...",
+  "opsi": [
+   "2/3",
+   "7/9",
+   "1/3",
+   "5/9"
+  ],
+  "jawaban": "2/3",
+  "pembahasan": "4/9 + 2/9 = 6/9 = 2/3."
+ },
+ {
+  "id": 5,
+  "tingkat": "Mudah",
+  "topik": "Pengurangan",
+  "soal": "5/6 - 1/6 = ...",
+  "opsi": [
+   "1/2",
+   "1/3",
+   "5/6",
+   "2/3"
+  ],
+  "jawaban": "2/3",
+  "pembahasan": "5/6 - 1/6 = 4/6 = 2/3."
+ },
+ {
+  "id": 6,
+  "tingkat": "Mudah",
+  "topik": "Pengurangan",
+  "soal": "7/10 - 3/10 = ...",
+  "opsi": [
+   "4/5",
+   "2/5",
+   "1/5",
+   "3/5"
+  ],
+  "jawaban": "2/5",
+  "pembahasan": "7/10 - 3/10 = 4/10 = 2/5."
+ },
+ {
+  "id": 7,
+  "tingkat": "Mudah",
+  "topik": "Pengurangan",
+  "soal": "6/7 - 2/7 = ...",
+  "opsi": [
+   "5/7",
+   "4/7",
+   "8/7",
+   "3/7"
+  ],
+  "jawaban": "4/7",
+  "pembahasan": "Penyebut sama: 6 - 2 = 4, jadi 4/7."
+ },
+ {
+  "id": 8,
+  "tingkat": "Mudah",
+  "topik": "Pengurangan",
+  "soal": "1 - 3/4 = ...",
+  "opsi": [
+   "1/4",
+   "1/2",
+   "2/3",
+   "3/4"
+  ],
+  "jawaban": "1/4",
+  "pembahasan": "1 = 4/4, lalu 4/4 - 3/4 = 1/4."
+ },
+ {
+  "id": 9,
+  "tingkat": "Mudah",
+  "topik": "Pecahan senilai",
+  "soal": "Pecahan yang senilai dengan 1/2 adalah ...",
+  "opsi": [
+   "3/5",
+   "5/8",
+   "2/6",
+   "4/8"
+  ],
+  "jawaban": "4/8",
+  "pembahasan": "1/2 x 4/4 = 4/8."
+ },
+ {
+  "id": 10,
+  "tingkat": "Mudah",
+  "topik": "Pecahan senilai",
+  "soal": "Pecahan yang senilai dengan 2/3 adalah ...",
+  "opsi": [
+   "4/9",
+   "8/12",
+   "5/6",
+   "6/8"
+  ],
+  "jawaban": "8/12",
+  "pembahasan": "2/3 x 4/4 = 8/12."
+ },
+ {
+  "id": 11,
+  "tingkat": "Mudah",
+  "topik": "Menyederhanakan",
+  "soal": "Bentuk paling sederhana dari 6/8 adalah ...",
+  "opsi": [
+   "3/4",
+   "2/3",
+   "1/2",
+   "4/5"
+  ],
+  "jawaban": "3/4",
+  "pembahasan": "Bagi pembilang dan penyebut dengan 2."
+ },
+ {
+  "id": 12,
+  "tingkat": "Mudah",
+  "topik": "Menyederhanakan",
+  "soal": "Bentuk paling sederhana dari 10/15 adalah ...",
+  "opsi": [
+   "2/3",
+   "3/5",
+   "3/4",
+   "1/3"
+  ],
+  "jawaban": "2/3",
+  "pembahasan": "Bagi pembilang dan penyebut dengan 5."
+ },
+ {
+  "id": 13,
+  "tingkat": "Mudah",
+  "topik": "Membandingkan",
+  "soal": "Pecahan yang paling besar adalah ...",
+  "opsi": [
+   "5/8",
+   "4/8",
+   "1/8",
+   "3/8"
+  ],
+  "jawaban": "5/8",
+  "pembahasan": "Penyebut sama, pilih pembilang terbesar."
+ },
+ {
+  "id": 14,
+  "tingkat": "Mudah",
+  "topik": "Membandingkan",
+  "soal": "Pecahan yang paling kecil adalah ...",
+  "opsi": [
+   "1/4",
+   "1/9",
+   "1/2",
+   "1/6"
+  ],
+  "jawaban": "1/9",
+  "pembahasan": "Pembilang sama, penyebut terbesar paling kecil."
+ },
+ {
+  "id": 15,
+  "tingkat": "Mudah",
+  "topik": "Pecahan campuran",
+  "soal": "Bentuk pecahan campuran dari 7/3 adalah ...",
+  "opsi": [
+   "2 2/3",
+   "2 1/3",
+   "3 1/3",
+   "1 2/3"
+  ],
+  "jawaban": "2 1/3",
+  "pembahasan": "7 : 3 = 2 sisa 1, jadi 2 1/3."
+ },
+ {
+  "id": 16,
+  "tingkat": "Mudah",
+  "topik": "Pecahan campuran",
+  "soal": "Bentuk pecahan biasa dari 1 3/5 adalah ...",
+  "opsi": [
+   "4/5",
+   "7/5",
+   "9/5",
+   "8/5"
+  ],
+  "jawaban": "8/5",
+  "pembahasan": "(1 x 5 + 3)/5 = 8/5."
+ },
+ {
+  "id": 17,
+  "tingkat": "Mudah",
+  "topik": "Desimal",
+  "soal": "Bentuk desimal dari 3/10 adalah ...",
+  "opsi": [
+   "0,03",
+   "0,3",
+   "3,0",
+   "0,13"
+  ],
+  "jawaban": "0,3",
+  "pembahasan": "3 per sepuluh ditulis 0,3."
+ },
+ {
+  "id": 18,
+  "tingkat": "Mudah",
+  "topik": "Persen",
+  "soal": "Bentuk persen dari 1/4 adalah ...",
+  "opsi": [
+   "25%",
+   "14%",
+   "40%",
+   "75%"
+  ],
+  "jawaban": "25%",
+  "pembahasan": "1/4 = 25/100 = 25%."
+ },
+ {
+  "id": 19,
+  "tingkat": "Mudah",
+  "topik": "Soal cerita",
+  "soal": "Ibu memotong kue menjadi 8 bagian. Adik makan 2 bagian dan kakak 3 bagian. Bagian yang dimakan adalah ...",
+  "opsi": [
+   "5/8",
+   "3/8",
+   "6/8",
+   "5/16"
+  ],
+  "jawaban": "5/8",
+  "pembahasan": "2/8 + 3/8 = 5/8."
+ },
+ {
+  "id": 20,
+  "tingkat": "Mudah",
+  "topik": "Soal cerita",
+  "soal": "Sebuah pita dibagi 6 bagian sama panjang. Dipakai 1 bagian. Sisa pita adalah ...",
+  "opsi": [
+   "5/6",
+   "4/6",
+   "6/5",
+   "1/6"
+  ],
+  "jawaban": "5/6",
+  "pembahasan": "6/6 - 1/6 = 5/6."
+ },
+ {
+  "id": 21,
+  "tingkat": "Sedang",
+  "topik": "Penjumlahan",
+  "soal": "1/2 + 1/3 = ...",
+  "opsi": [
+   "2/5",
+   "2/3",
+   "1/6",
+   "5/6"
+  ],
+  "jawaban": "5/6",
+  "pembahasan": "KPK 6: 3/6 + 2/6 = 5/6."
+ },
+ {
+  "id": 22,
+  "tingkat": "Sedang",
+  "topik": "Penjumlahan",
+  "soal": "1/4 + 2/3 = ...",
+  "opsi": [
+   "7/12",
+   "3/7",
+   "11/12",
+   "5/6"
+  ],
+  "jawaban": "11/12",
+  "pembahasan": "KPK 12: 3/12 + 8/12 = 11/12."
+ },
+ {
+  "id": 23,
+  "tingkat": "Sedang",
+  "topik": "Penjumlahan",
+  "soal": "2/5 + 1/2 = ...",
+  "opsi": [
+   "9/10",
+   "7/10",
+   "4/5",
+   "3/7"
+  ],
+  "jawaban": "9/10",
+  "pembahasan": "KPK 10: 4/10 + 5/10 = 9/10."
+ },
+ {
+  "id": 24,
+  "tingkat": "Sedang",
+  "topik": "Penjumlahan",
+  "soal": "3/4 + 1/6 = ...",
+  "opsi": [
+   "7/12",
+   "4/10",
+   "11/12",
+   "5/6"
+  ],
+  "jawaban": "11/12",
+  "pembahasan": "KPK 12: 9/12 + 2/12 = 11/12."
+ },
+ {
+  "id": 25,
+  "tingkat": "Sedang",
+  "topik": "Penjumlahan",
+  "soal": "3/5 + 2/3 = ...",
+  "opsi": [
+   "1 2/15",
+   "5/8",
+   "1 1/15",
+   "1 4/15"
+  ],
+  "jawaban": "1 4/15",
+  "pembahasan": "KPK 15: 9/15 + 10/15 = 19/15 = 1 4/15."
+ },
+ {
+  "id": 26,
+  "tingkat": "Sedang",
+  "topik": "Pengurangan",
+  "soal": "3/4 - 1/3 = ...",
+  "opsi": [
+   "5/12",
+   "7/12",
+   "1/3",
+   "1/6"
+  ],
+  "jawaban": "5/12",
+  "pembahasan": "KPK 12: 9/12 - 4/12 = 5/12."
+ },
+ {
+  "id": 27,
+  "tingkat": "Sedang",
+  "topik": "Pengurangan",
+  "soal": "5/6 - 1/4 = ...",
+  "opsi": [
+   "2/5",
+   "5/12",
+   "7/12",
+   "3/4"
+  ],
+  "jawaban": "7/12",
+  "pembahasan": "KPK 12: 10/12 - 3/12 = 7/12."
+ },
+ {
+  "id": 28,
+  "tingkat": "Sedang",
+  "topik": "Pengurangan",
+  "soal": "4/5 - 1/2 = ...",
+  "opsi": [
+   "1/3",
+   "1/10",
+   "2/5",
+   "3/10"
+  ],
+  "jawaban": "3/10",
+  "pembahasan": "KPK 10: 8/10 - 5/10 = 3/10."
+ },
+ {
+  "id": 29,
+  "tingkat": "Sedang",
+  "topik": "Pengurangan",
+  "soal": "7/8 - 1/2 = ...",
+  "opsi": [
+   "1/4",
+   "5/8",
+   "3/8",
+   "1/2"
+  ],
+  "jawaban": "3/8",
+  "pembahasan": "7/8 - 4/8 = 3/8."
+ },
+ {
+  "id": 30,
+  "tingkat": "Sedang",
+  "topik": "Pengurangan",
+  "soal": "2 - 3/7 = ...",
+  "opsi": [
+   "2 4/7",
+   "1 3/7",
+   "4/7",
+   "1 4/7"
+  ],
+  "jawaban": "1 4/7",
+  "pembahasan": "2 = 14/7, lalu 14/7 - 3/7 = 11/7 = 1 4/7."
+ },
+ {
+  "id": 31,
+  "tingkat": "Sedang",
+  "topik": "Pecahan campuran",
+  "soal": "1 1/4 + 2 1/4 = ...",
+  "opsi": [
+   "3 1/2",
+   "3 3/4",
+   "4 1/2",
+   "3 1/4"
+  ],
+  "jawaban": "3 1/2",
+  "pembahasan": "3 + 2/4 = 3 1/2."
+ },
+ {
+  "id": 32,
+  "tingkat": "Sedang",
+  "topik": "Pecahan campuran",
+  "soal": "3 5/6 - 1 1/6 = ...",
+  "opsi": [
+   "2 1/3",
+   "1 2/3",
+   "2 5/6",
+   "2 2/3"
+  ],
+  "jawaban": "2 2/3",
+  "pembahasan": "2 + 4/6 = 2 2/3."
+ },
+ {
+  "id": 33,
+  "tingkat": "Sedang",
+  "topik": "Pecahan campuran",
+  "soal": "2 1/3 + 1 1/2 = ...",
+  "opsi": [
+   "3 5/6",
+   "3 1/6",
+   "3 2/5",
+   "4 1/6"
+  ],
+  "jawaban": "3 5/6",
+  "pembahasan": "3 + 2/6 + 3/6 = 3 5/6."
+ },
+ {
+  "id": 34,
+  "tingkat": "Sedang",
+  "topik": "Membandingkan",
+  "soal": "Pecahan yang paling besar adalah ...",
+  "opsi": [
+   "3/5",
+   "3/4",
+   "2/3",
+   "7/10"
+  ],
+  "jawaban": "3/4",
+  "pembahasan": "Ubah ke desimal: 0,75 paling besar."
+ },
+ {
+  "id": 35,
+  "tingkat": "Sedang",
+  "topik": "Desimal",
+  "soal": "Bentuk desimal dari 3/4 adalah ...",
+  "opsi": [
+   "0,7",
+   "0,25",
+   "0,34",
+   "0,75"
+  ],
+  "jawaban": "0,75",
+  "pembahasan": "3/4 = 75/100 = 0,75."
+ },
+ {
+  "id": 36,
+  "tingkat": "Sedang",
+  "topik": "Persen",
+  "soal": "Bentuk persen dari 2/5 adalah ...",
+  "opsi": [
+   "20%",
+   "40%",
+   "25%",
+   "50%"
+  ],
+  "jawaban": "40%",
+  "pembahasan": "2/5 = 40/100 = 40%."
+ },
+ {
+  "id": 37,
+  "tingkat": "Sedang",
+  "topik": "Soal cerita",
+  "soal": "Ayah mengecat 1/3 pagar pada pagi hari dan 2/5 pagar pada sore hari. Bagian yang sudah dicat adalah ...",
+  "opsi": [
+   "3/8",
+   "4/5",
+   "3/15",
+   "11/15"
+  ],
+  "jawaban": "11/15",
+  "pembahasan": "5/15 + 6/15 = 11/15."
+ },
+ {
+  "id": 38,
+  "tingkat": "Sedang",
+  "topik": "Soal cerita",
+  "soal": "Ibu punya 3/4 kg gula dan memakai 1/5 kg. Sisa gula Ibu (kg) adalah ...",
+  "opsi": [
+   "13/20",
+   "9/20",
+   "11/20",
+   "2/9"
+  ],
+  "jawaban": "11/20",
+  "pembahasan": "15/20 - 4/20 = 11/20."
+ },
+ {
+  "id": 39,
+  "tingkat": "Sedang",
+  "topik": "Soal cerita",
+  "soal": "Sinta membaca 1/4 buku hari Senin dan 3/8 buku hari Selasa. Bagian yang sudah dibaca adalah ...",
+  "opsi": [
+   "4/12",
+   "1/2",
+   "7/8",
+   "5/8"
+  ],
+  "jawaban": "5/8",
+  "pembahasan": "2/8 + 3/8 = 5/8."
+ },
+ {
+  "id": 40,
+  "tingkat": "Sulit",
+  "topik": "Penjumlahan",
+  "soal": "1/2 + 1/3 + 1/4 = ...",
+  "opsi": [
+   "3/9",
+   "1 1/6",
+   "1 1/12",
+   "11/12"
+  ],
+  "jawaban": "1 1/12",
+  "pembahasan": "6/12 + 4/12 + 3/12 = 13/12."
+ },
+ {
+  "id": 41,
+  "tingkat": "Sulit",
+  "topik": "Penjumlahan",
+  "soal": "2/3 + 3/4 + 1/6 = ...",
+  "opsi": [
+   "6/13",
+   "1 3/4",
+   "1 5/12",
+   "1 7/12"
+  ],
+  "jawaban": "1 7/12",
+  "pembahasan": "8/12 + 9/12 + 2/12 = 19/12."
+ },
+ {
+  "id": 42,
+  "tingkat": "Sulit",
+  "topik": "Pengurangan",
+  "soal": "4 1/4 - 1 2/3 = ...",
+  "opsi": [
+   "2 7/12",
+   "3 7/12",
+   "3 5/12",
+   "2 5/12"
+  ],
+  "jawaban": "2 7/12",
+  "pembahasan": "51/12 - 20/12 = 31/12."
+ },
+ {
+  "id": 43,
+  "tingkat": "Sulit",
+  "topik": "Pengurangan",
+  "soal": "5 - 2 3/8 = ...",
+  "opsi": [
+   "2 5/8",
+   "3 3/8",
+   "3 5/8",
+   "2 3/8"
+  ],
+  "jawaban": "2 5/8",
+  "pembahasan": "40/8 - 19/8 = 21/8."
+ },
+ {
+  "id": 44,
+  "tingkat": "Sulit",
+  "topik": "Pengurangan",
+  "soal": "3 1/5 - 1 1/2 = ...",
+  "opsi": [
+   "2 7/10",
+   "1 7/10",
+   "2 3/10",
+   "1 3/10"
+  ],
+  "jawaban": "1 7/10",
+  "pembahasan": "32/10 - 15/10 = 17/10."
+ },
+ {
+  "id": 45,
+  "tingkat": "Sulit",
+  "topik": "Pecahan campuran",
+  "soal": "2 3/4 + 1 2/5 = ...",
+  "opsi": [
+   "3 5/9",
+   "4 7/20",
+   "4 3/20",
+   "3 3/20"
+  ],
+  "jawaban": "4 3/20",
+  "pembahasan": "3 + 15/20 + 8/20 = 4 3/20."
+ },
+ {
+  "id": 46,
+  "tingkat": "Sulit",
+  "topik": "Pecahan campuran",
+  "soal": "3 2/3 + 2 5/6 = ...",
+  "opsi": [
+   "6 1/6",
+   "5 1/2",
+   "6 1/2",
+   "5 7/9"
+  ],
+  "jawaban": "6 1/2",
+  "pembahasan": "5 + 4/6 + 5/6 = 6 1/2."
+ },
+ {
+  "id": 47,
+  "tingkat": "Sulit",
+  "topik": "Campuran operasi",
+  "soal": "3/4 + 1/2 - 1/3 = ...",
+  "opsi": [
+   "1",
+   "7/12",
+   "11/12",
+   "5/6"
+  ],
+  "jawaban": "11/12",
+  "pembahasan": "9/12 + 6/12 - 4/12 = 11/12."
+ },
+ {
+  "id": 48,
+  "tingkat": "Sulit",
+  "topik": "Campuran operasi",
+  "soal": "2 1/2 - 3/4 + 1/8 = ...",
+  "opsi": [
+   "1 7/8",
+   "1 5/8",
+   "1 3/8",
+   "2 1/8"
+  ],
+  "jawaban": "1 7/8",
+  "pembahasan": "20/8 - 6/8 + 1/8 = 15/8."
+ },
+ {
+  "id": 49,
+  "tingkat": "Sulit",
+  "topik": "Desimal",
+  "soal": "1/2 + 0,25 = ...",
+  "opsi": [
+   "0,27",
+   "0,30",
+   "0,35",
+   "0,75"
+  ],
+  "jawaban": "0,75",
+  "pembahasan": "0,50 + 0,25 = 0,75."
+ },
+ {
+  "id": 50,
+  "tingkat": "Sulit",
+  "topik": "Persen",
+  "soal": "3/5 + 15% = ...",
+  "opsi": [
+   "18%",
+   "80%",
+   "65%",
+   "75%"
+  ],
+  "jawaban": "75%",
+  "pembahasan": "60% + 15% = 75%."
+ },
+ {
+  "id": 51,
+  "tingkat": "Sulit",
+  "topik": "Pecahan dari jumlah",
+  "soal": "3/4 dari 24 kelereng adalah ... butir",
+  "opsi": [
+   "18",
+   "20",
+   "16",
+   "6"
+  ],
+  "jawaban": "18",
+  "pembahasan": "24 : 4 x 3 = 18."
+ },
+ {
+  "id": 52,
+  "tingkat": "Sulit",
+  "topik": "Perkalian",
+  "soal": "2/3 x 3/5 = ...",
+  "opsi": [
+   "5/15",
+   "3/5",
+   "2/5",
+   "5/8"
+  ],
+  "jawaban": "2/5",
+  "pembahasan": "6/15 = 2/5."
+ },
+ {
+  "id": 53,
+  "tingkat": "Sulit",
+  "topik": "Soal cerita",
+  "soal": "Beni punya tali 5 1/2 m. Dipotong 2 3/4 m, lalu disambung 1 1/4 m (sambungan tidak mengurangi panjang). Panjang tali sekarang (m) adalah ...",
+  "opsi": [
+   "4 1/2",
+   "3 1/2",
+   "4",
+   "4 1/4"
+  ],
+  "jawaban": "4",
+  "pembahasan": "5 1/2 - 2 3/4 + 1 1/4 = 4."
+ },
+ {
+  "id": 54,
+  "tingkat": "Sulit",
+  "topik": "Soal cerita",
+  "soal": "Pak Tani menanami 2/5 kebun dengan jagung, 1/3 dengan singkong, sisanya cabai. Bagian cabai adalah ...",
+  "opsi": [
+   "1/5",
+   "4/15",
+   "5/8",
+   "11/15"
+  ],
+  "jawaban": "4/15",
+  "pembahasan": "15/15 - 6/15 - 5/15 = 4/15."
+ },
+ {
+  "id": 55,
+  "tingkat": "Sulit",
+  "topik": "Soal cerita",
+  "soal": "Ibu membeli 2 1/2 kg tepung dan 1 3/4 kg gula. Berat belanjaan seluruhnya (kg) adalah ...",
+  "opsi": [
+   "3 3/4",
+   "4 1/2",
+   "4 1/4",
+   "3 2/3"
+  ],
+  "jawaban": "4 1/4",
+  "pembahasan": "2 2/4 + 1 3/4 = 4 1/4."
+ },
+ {
+  "id": 56,
+  "tingkat": "Sulit",
+  "topik": "Soal cerita",
+  "soal": "Dari 40 siswa, 3/8 suka sepak bola. Banyak siswa yang tidak suka sepak bola adalah ... orang",
+  "opsi": [
+   "32",
+   "25",
+   "24",
+   "15"
+  ],
+  "jawaban": "25",
+  "pembahasan": "3/8 x 40 = 15, lalu 40 - 15 = 25."
+ },
+ {
+  "id": 57,
+  "tingkat": "Sulit",
+  "topik": "Soal cerita",
+  "soal": "Sebotol sirup berisi 1 1/2 liter. Diminum 2/5 liter, lalu 1/4 liter. Sisa sirup (liter) adalah ...",
+  "opsi": [
+   "19/20",
+   "3/4",
+   "17/20",
+   "13/20"
+  ],
+  "jawaban": "17/20",
+  "pembahasan": "30/20 - 8/20 - 5/20 = 17/20."
+ },
+ {
+  "id": 58,
+  "tingkat": "Sedang",
+  "topik": "Pecahan campuran",
+  "soal": "4 3/4 - 2 1/2 = ...",
+  "opsi": [
+   "2 1/2",
+   "2 1/4",
+   "2 3/4",
+   "1 1/4"
+  ],
+  "jawaban": "2 1/4",
+  "pembahasan": "19/4 - 10/4 = 9/4 = 2 1/4."
+ },
+ {
+  "id": 59,
+  "tingkat": "Sulit",
+  "topik": "Pecahan campuran",
+  "soal": "6 1/3 - 2 3/4 = ...",
+  "opsi": [
+   "4 5/12",
+   "3 5/12",
+   "3 7/12",
+   "4 7/12"
+  ],
+  "jawaban": "3 7/12",
+  "pembahasan": "76/12 - 33/12 = 43/12 = 3 7/12."
+ },
+ {
+  "id": 60,
+  "tingkat": "Sulit",
+  "topik": "Soal cerita",
+  "soal": "Rina berjalan 3/4 km ke rumah teman, lalu 1 2/5 km ke sekolah. Jarak seluruhnya (km) adalah ...",
+  "opsi": [
+   "1 3/20",
+   "2 7/20",
+   "1 5/9",
+   "2 3/20"
+  ],
+  "jawaban": "2 3/20",
+  "pembahasan": "15/20 + 28/20 = 43/20 = 2 3/20."
+ }
+]

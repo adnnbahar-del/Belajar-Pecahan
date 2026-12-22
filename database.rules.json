@@ -1,0 +1,47 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      ".read": false,
+      ".write": false,
+      "$code": {
+        ".read": "auth != null",
+        "meta": {
+          ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() === auth.uid) || (data.exists() && data.child('hostUid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['code', 'hostUid', 'status', 'level', 'durationMin', 'createdAt']) && newData.child('code').isString() && newData.child('code').val().matches(/^[0-9]{4}$/) && newData.child('hostUid').isString() && (newData.child('status').val() === 'waiting' || newData.child('status').val() === 'playing' || newData.child('status').val() === 'finished') && (newData.child('level').val() === 'mudah' || newData.child('level').val() === 'sedang' || newData.child('level').val() === 'sulit') && (newData.child('durationMin').val() === 20 || newData.child('durationMin').val() === 35 || newData.child('durationMin').val() === 60)",
+          "code": { ".validate": "newData.isString() && newData.val() === $code" },
+          "hostUid": { ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())" },
+          "status": { ".validate": "newData.isString()" },
+          "level": { ".validate": "newData.isString()" },
+          "durationMin": { ".validate": "newData.isNumber()" },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "startedAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+        "finishCounter": {
+          ".write": "auth != null && (root.child('rooms/' + $code + '/players/' + auth.uid).exists() || root.child('rooms/' + $code + '/meta/hostUid').val() === auth.uid)",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10 && ((!data.exists() && (newData.val() === 0 || newData.val() === 1)) || (data.exists() && newData.val() === data.val() + 1))"
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && root.child('rooms/' + $code + '/meta').exists() && root.child('rooms/' + $code + '/meta/status').val() !== 'finished' && ($uid === auth.uid || root.child('rooms/' + $code + '/meta/hostUid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['id', 'name', 'color', 'pos', 'score', 'correct', 'wrong', 'finished', 'finishOrder', 'updatedAt']) && newData.child('id').isNumber() && newData.child('id').val() >= 1 && newData.child('id').val() <= 10 && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 20 && newData.child('color').isString() && newData.child('color').val().matches(/^#[0-9a-fA-F]{6}$/) && newData.child('pos').isNumber() && newData.child('pos').val() >= 0 && newData.child('pos').val() <= 100 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('correct').isNumber() && newData.child('correct').val() >= 0 && newData.child('wrong').isNumber() && newData.child('wrong').val() >= 0 && newData.child('finished').isBoolean() && newData.child('finishOrder').isNumber() && newData.child('finishOrder').val() >= 0 && newData.child('finishOrder').val() <= 10",
+            "id": { ".validate": "newData.isNumber()" },
+            "name": { ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())" },
+            "color": { ".validate": "newData.isString()" },
+            "pos": { ".validate": "newData.isNumber()" },
+            "score": { ".validate": "newData.isNumber()" },
+            "correct": { ".validate": "newData.isNumber()" },
+            "wrong": { ".validate": "newData.isNumber()" },
+            "finished": { ".validate": "newData.isBoolean()" },
+            "finishOrder": { ".validate": "newData.isNumber()" },
+            "updatedAt": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
