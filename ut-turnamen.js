@@ -2,7 +2,7 @@
  * Sinkronisasi Turnamen HP Ular Tangga Pecahan lewat Firebase Realtime Database.
  * Hanya menyimpan data ruangan sementara (tanpa data pribadi selain nama panggilan).
  */
-import { auth, authGuru, rtdb, rtdbGuru } from './firebase.js';
+import { auth, rtdb } from './firebase.js';
 import { signInAnonymously } from './assets/firebase/firebase-auth.js';
 import {
   ref, get, set, update, onValue, runTransaction, serverTimestamp
@@ -42,22 +42,14 @@ function simpanSesiLokal(data) {
 function hapusSesiLokal() {
   try {
     localStorage.removeItem(KEY_SESI);
-  } catch (e) {}
+  } catch (e) { }
 }
 
-async function ensureAuth(preferHost = false) {
+// Guru dan siswa sama-sama memakai login anonim.
+async function ensureAuth() {
   if (!navigator.onLine) throw galat('Mode Turnamen HP membutuhkan koneksi internet.');
-  if (typeof authGuru.authStateReady === 'function') {
-    await authGuru.authStateReady().catch(() => {});
-  }
-  if (preferHost && authGuru.currentUser) {
-    await authGuru.currentUser.getIdToken().catch(() => {});
-    aktifDb = rtdbGuru;
-    aktifUid = authGuru.currentUser.uid;
-    return { db: aktifDb, uid: aktifUid };
-  }
   if (typeof auth.authStateReady === 'function') {
-    await auth.authStateReady().catch(() => {});
+    await auth.authStateReady().catch(() => { });
   }
   if (!auth.currentUser) {
     try {
@@ -69,7 +61,7 @@ async function ensureAuth(preferHost = false) {
       throw galat('Gagal terhubung ke Firebase. Periksa internet, lalu coba lagi.');
     }
   }
-  await auth.currentUser.getIdToken().catch(() => {});
+  await auth.currentUser.getIdToken().catch(() => { });
   aktifDb = rtdb;
   aktifUid = auth.currentUser.uid;
   return { db: aktifDb, uid: aktifUid };
@@ -87,7 +79,7 @@ function logRtdbError(aksi, path, data, uid, err) {
 }
 
 async function buatRuangan({ level, durationMin }) {
-  const { db, uid } = await ensureAuth(true);
+  const { db, uid } = await ensureAuth();
   let code = '';
   for (let i = 0; i < 8; i++) {
     const candidate = String(1000 + Math.floor(Math.random() * 9000));
@@ -132,7 +124,7 @@ async function gabungRuangan({ code, name }) {
   if (!/^\d{4}$/.test(cleanCode)) throw galat('Masukkan kode ruangan 4 angka yang valid.');
   if (!cleanName) throw galat('Masukkan nama panggilanmu terlebih dahulu.');
 
-  const { db, uid } = await ensureAuth(false);
+  const { db, uid } = await ensureAuth();
   const snap = await get(ref(db, `rooms/${cleanCode}`));
   if (!snap.exists()) throw galat(`Ruangan ${cleanCode} tidak ditemukan.`);
 
@@ -185,7 +177,7 @@ async function cekSesiAktif() {
   const saved = bacaSesiLokal();
   if (!saved || !navigator.onLine) return null;
   try {
-    const { db, uid } = await ensureAuth(saved.role === 'host');
+    const { db, uid } = await ensureAuth();
     const snap = await get(ref(db, `rooms/${saved.code}`));
     if (!snap.exists()) {
       hapusSesiLokal();
@@ -216,7 +208,7 @@ async function cekSesiAktif() {
 }
 
 async function mulaiRuangan(code) {
-  const { db, uid } = await ensureAuth(true);
+  const { db, uid } = await ensureAuth();
   const path = `rooms/${code}/meta`;
   const patch = { status: 'playing', startedAt: serverTimestamp() };
   try {
@@ -228,7 +220,7 @@ async function mulaiRuangan(code) {
 }
 
 async function akhiriRuangan(code) {
-  const { db, uid } = await ensureAuth(true);
+  const { db, uid } = await ensureAuth();
   const path = `rooms/${code}/meta`;
   const patch = { status: 'finished' };
   try {
@@ -244,7 +236,7 @@ async function kirimProgres(code, uid, patch) {
   const targetUid = uid || aktifUid || (auth.currentUser && auth.currentUser.uid);
   const payload = { ...patch, updatedAt: serverTimestamp() };
   if (!targetUid) {
-    const res = await ensureAuth(false);
+    const res = await ensureAuth();
     const path = `rooms/${code}/players/${res.uid}`;
     return update(ref(res.db, path), payload).catch((e) => {
       logRtdbError('kirim_progres', path, payload, res.uid, e);
@@ -259,7 +251,7 @@ async function kirimProgres(code, uid, patch) {
 }
 
 async function klaimFinis(code) {
-  const { db, uid } = await ensureAuth(false);
+  const { db, uid } = await ensureAuth();
   const path = `rooms/${code}/finishCounter`;
   try {
     const res = await runTransaction(ref(db, path), (cur) => {
@@ -276,7 +268,7 @@ async function klaimFinis(code) {
 
 function lepasRuangan() {
   lepasList.forEach((off) => {
-    try { off(); } catch (e) {}
+    try { off(); } catch (e) { }
   });
   lepasList = [];
 }
